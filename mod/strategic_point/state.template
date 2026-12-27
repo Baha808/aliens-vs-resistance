@@ -1,0 +1,59 @@
+# =====================================================================
+#  What a strategic point remembers while it changes: neutral point, point of the Resistance, construction
+#  site and Plasma Generators all copy this file, so nothing gets lost
+# =====================================================================
+
+[core]
+# what this point turns into. A critical location (folder critical) has its own ones
+@global pointUnit: avr_strategicPoint
+@global supplyUnit: avr_supplyPoint
+@global dropUnit: avr_generator_drop
+@global largeUnit: avr_largeGenerator
+@global crateUnit: avr_supplyCrate
+@global heliUnit: avr_supplyHelicopter
+# how much of the point is taken (0 - 1)
+@memory cap: float
+# when the pod started to fall, 0 = not yet
+@memory dropStart: float
+# how much of the supplies is used up: 0 = full, 1 = empty. Crates and generators take from the same supplies
+@memory used: float
+# how much was used up already when the Resistance took it, the crates start with that
+@memory start: float
+# the last time a generator took something
+@memory tick: float
+@memory toldEmpty: float
+# critical location: its ring lies on the ground
+@memory ring: float
+
+# point of the Resistance: since when, places for crates: laid = 1 when all are there, idx = the place that is tried next,
+# n = how many are there, trying: 0 = nothing 1 = place is chosen 2 = waits for the answer (last = 1), since when
+@memory takenTime: float
+@memory laid: float
+@memory idx: float
+@memory n: float
+@memory trying: float
+@memory last: float
+@memory since: float
+# when it tries the next place, how often it has gone through the places already (somebody can stand in the way)
+@memory wait: float
+@memory rounds: float
+# crates that have arrived, crates that are empty
+@memory here: float
+@memory empties: float
+
+[hiddenAction_spotHere]
+autoTriggerOnEvent: newMessage(withTag='avr_spotHere')
+setUnitMemory: last = 1
+
+[hiddenAction_crateHere]
+autoTriggerOnEvent: newMessage(withTag='avr_crateHere')
+setUnitMemory: here = memory.here + 1
+
+# every crate says that after each 2% of its own, there are 8 crates
+[hiddenAction_usedSome]
+autoTriggerOnEvent: newMessage(withTag='avr_usedSome')
+setUnitMemory: used = min(0.99, memory.used + 0.0025)
+
+[hiddenAction_oneEmpty]
+autoTriggerOnEvent: newMessage(withTag='avr_crateEmpty')
+setUnitMemory: empties = memory.empties + 1

@@ -1,0 +1,93 @@
+# =====================================================================
+#  What a strategic point and a critical location do while they are neutral or belong to the aliens
+#  (strategic_point.ini, critical/critical_point.ini)
+# =====================================================================
+
+#---------------------- somebody has just taken it
+[core]
+# AUTHORITY for the aliens who own it, as much as a generator gives, also when it is used up. (Flag 14: it belongs to aliens. The
+# Resistance gets Radicalization from supply_point.ini.) Paid 1.5 times a second: 0.25 is about 22 in a minute
+generation_resources: avr_authority=0.25
+generation_active: if self.hasFlag(id=14) and not self.isOnNeutralTeam()
+
+[hiddenAction_joinResistance]
+autoTrigger: if not self.isOnNeutralTeam() and memory.cap >= 1 and memory.used < 0.99 and not self.hasFlag(id=14) and (self.numberOfUnitsInTeam(withinRange=${capRange}, greaterThan=0, withTag='avr_rebel') or (self.hasUnitInTeam(withTag='avr_hq') and self.noUnitInTeam(withTag='avr_beacon')))
+showMessageToPlayer: You have taken a strategic point. A helicopter brings supply crates, Field Engineers collect them.
+showMessageToPlayer_ru: Вы захватили стратегическую точку. Вертолёт привезёт ящики с припасами, их разбирают Полевые инженеры.
+showMessageToPlayer_kk: Сен стратегиялық нүктені басып алдың. Тікұшақ жабдық жәшіктерін әкеледі, оларды Дала инженерлері жинайды.
+playSoundToPlayer: message
+setUnitMemory: takenTime = 0
+convertTo: ${supplyUnit}
+
+[hiddenAction_joinResistanceEmpty]
+autoTrigger: if not self.isOnNeutralTeam() and memory.cap >= 1 and memory.used >= 0.99 and not self.hasFlag(id=14) and (self.numberOfUnitsInTeam(withinRange=${capRange}, greaterThan=0, withTag='avr_rebel') or (self.hasUnitInTeam(withTag='avr_hq') and self.noUnitInTeam(withTag='avr_beacon')))
+showMessageToPlayer: You have taken a strategic point, but it is used up. It gives Radicalization, but no more supplies.
+showMessageToPlayer_ru: Вы захватили стратегическую точку, но она исчерпана. Она даёт Радикализацию, но припасов больше не будет.
+showMessageToPlayer_kk: Сен стратегиялық нүктені басып алдың, бірақ ол таусылған. Ол Радикалдану береді, бірақ енді қор келмейді.
+playSoundToPlayer: message
+setUnitMemory: takenTime = 0
+convertTo: ${supplyUnit}
+
+[hiddenAction_tellOwner]
+autoTrigger: if not self.isOnNeutralTeam() and memory.cap >= 1 and memory.used < 0.99 and not self.hasFlag(id=14) and not (self.numberOfUnitsInTeam(withinRange=${capRange}, greaterThan=0, withTag='avr_rebel') or (self.hasUnitInTeam(withTag='avr_hq') and self.noUnitInTeam(withTag='avr_beacon')))
+addResources: setFlag=14
+showMessageToPlayer: You have taken a strategic point. Click on it to build a Plasma Generator.
+showMessageToPlayer_ru: Вы захватили стратегическую точку. Нажмите на неё, чтобы построить Плазменный генератор.
+showMessageToPlayer_kk: Сен стратегиялық нүктені басып алдың. Плазма генераторын салу үшін үстінен бас.
+playSoundToPlayer: message
+
+[hiddenAction_tellOwnerEmpty]
+autoTrigger: if not self.isOnNeutralTeam() and memory.cap >= 1 and memory.used >= 0.99 and not self.hasFlag(id=14) and not (self.numberOfUnitsInTeam(withinRange=${capRange}, greaterThan=0, withTag='avr_rebel') or (self.hasUnitInTeam(withTag='avr_hq') and self.noUnitInTeam(withTag='avr_beacon')))
+addResources: setFlag=14
+showMessageToPlayer: You have taken a strategic point, but it is used up. It gives Authority, but no more supplies.
+showMessageToPlayer_ru: Вы захватили стратегическую точку, но она исчерпана. Она даёт Власть, но припасов больше не будет.
+showMessageToPlayer_kk: Сен стратегиялық нүктені басып алдың, бірақ ол таусылған. Ол Билік береді, бірақ енді қор келмейді.
+playSoundToPlayer: message
+
+[action_generator]
+text: Build Plasma Generator
+text_ru: Построить Плазменный генератор
+text_kk: Плазма генераторын салу
+description: Puts a generator on this point.\n- Gives +8 Energy income for 32 minutes, and Authority\n- Can be upgraded for +32 Energy income, then it lasts 8 minutes\n- Runs out sooner if this point was already used\n- Nobody can take this place while the generator stands\n- Lands in a cargo pod, then one of the Orbiter's drones assembles it (20s)
+description_ru: Ставит генератор на эту точку.\n- Даёт +8 к доходу Энергии на 32 минуты и Власть\n- Можно улучшить до +32 к доходу Энергии, тогда его хватит на 8 минут\n- Закончится раньше, если точку уже использовали\n- Никто не может захватить это место, пока стоит генератор\n- Приземляется в грузовой капсуле, затем один из дронов Орбитера собирает его (20 с)
+description_kk: Осы нүктеге генератор орнатады.\n- 32 минут бойы +8 Энергия табысын және Билік береді\n- +32 Энергия табысына дейін жақсартуға болады, сонда 8 минутқа жетеді\n- Нүкте бұрын пайдаланылған болса, ертерек таусылады\n- Генератор тұрғанда бұл жерді ешкім ала алмайды\n- Жүк капсуласында қонады, содан кейін Орбитердің бір дроны оны құрастырады (20 с)
+iconImage: ROOT:aliens/generator/icon_generator.png
+displayType: upgrade
+pos: 1
+price: avr_energy=2000
+buildSpeed: 0s
+allowMultipleInQueue: false
+isVisible: if not self.isOnNeutralTeam() and self.hasFlag(id=14)
+isLockedAlt: if memory.used >= 0.99
+isLockedAltMessage: This point is used up
+isLockedAltMessage_ru: Эта точка исчерпана
+isLockedAltMessage_kk: Бұл нүкте таусылған
+isLocked: if memory.cap < 1
+isLockedMessage: An enemy is taking this point
+isLockedMessage_ru: Враг захватывает эту точку
+isLockedMessage_kk: Жау бұл нүктені басып алып жатыр
+setUnitMemory: dropStart = 0
+convertTo: ${dropUnit}
+
+# what the game shows at the top of the screen for it: 0.25, paid 1.5 times a second = about 22 in a minute
+[action_authority]
+text: Authority: +22 a minute
+text_ru: Власть: +22 в минуту
+text_kk: Билік: минутына +22
+description: Comes as long as you hold this point, even when its supplies are used up
+description_ru: Идёт, пока вы удерживаете эту точку, даже когда её запасы исчерпаны
+description_kk: Осы нүктені ұстап тұрғанда келе береді, қоры таусылса да
+displayType: infoOnlyNoBox
+pos: 2.2
+isVisible: if not self.isOnNeutralTeam() and self.hasFlag(id=14)
+
+[action_left]
+text: Left: %{int(((1 - memory.used) * 100) + 0.5)}%
+text_ru: Осталось: %{int(((1 - memory.used) * 100) + 0.5)}%
+text_kk: Қалды: %{int(((1 - memory.used) * 100) + 0.5)}%
+description: How much this point can still give. When it is used up it stays empty
+description_ru: Сколько эта точка ещё может дать. Когда она исчерпана, она остаётся пустой
+description_kk: Бұл нүкте әлі қанша бере алады. Таусылса, бос күйінде қалады
+displayType: infoOnlyNoBox
+pos: 2
+isVisible: if not self.isOnNeutralTeam() or memory.used > 0

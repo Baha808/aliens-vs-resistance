@@ -1,0 +1,5 @@
+[mod]
+title: Aliens vs Resistance
+description: Human remnants resist the alien colonization. Work in progress.
+thumbnail: thumbnail.png
+minVersion: 1.15

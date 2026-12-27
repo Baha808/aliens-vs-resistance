@@ -1,0 +1,114 @@
+# =====================================================================
+#  FOR THINGS THAT ONLY STAND THERE (marks on maps, rocks, the clock) - switches off every check of all-units.template: they can't
+#  be stunned, slowed, seen or charged, but there are up to 200 of them on a map and each check costs time.
+#  Every [hiddenAction_...] of all-units.template with an autoTrigger needs its lines here. /sp/mkready.py makes this file.
+# =====================================================================
+
+[hiddenAction_avrStunByPulse]
+autoTrigger: if false
+
+[hiddenAction_avrStunEnd]
+autoTrigger: if false
+
+[decal_avrStunArcs]
+layer: inactive
+
+[hiddenAction_avrUnseenOn]
+autoTrigger: if false
+
+[hiddenAction_avrUnseenOff]
+autoTrigger: if false
+
+[hiddenAction_avrHill1On]
+autoTrigger: if false
+
+[hiddenAction_avrHill1Off]
+autoTrigger: if false
+
+[hiddenAction_avrHill2On]
+autoTrigger: if false
+
+[hiddenAction_avrHill2Off]
+autoTrigger: if false
+
+[decal_avrUnseen]
+layer: inactive
+
+[hiddenAction_avrSlowHit]
+autoTrigger: if false
+
+[hiddenAction_avrSlowOn]
+autoTrigger: if false
+
+[hiddenAction_avrSlowMoon]
+autoTrigger: if false
+
+[hiddenAction_avrSlowOff]
+autoTrigger: if false
+
+[decal_avrSlowMark]
+layer: inactive
+
+[hiddenAction_avrMeltEnd]
+autoTrigger: if false
+
+[hiddenAction_avrEmpHit]
+autoTrigger: if false
+
+[hiddenAction_avrGammaHit]
+autoTrigger: if false
+
+[hiddenAction_avrGammaOn]
+autoTrigger: if false
+
+[hiddenAction_avrGammaOff]
+autoTrigger: if false
+
+[decal_avrGammaMark]
+layer: inactive
+
+[hiddenAction_avrGravHit]
+autoTrigger: if false
+
+[hiddenAction_avrGravOn]
+autoTrigger: if false
+
+[hiddenAction_avrGravMoon]
+autoTrigger: if false
+
+[hiddenAction_avrGravOff]
+autoTrigger: if false
+
+[hiddenAction_avrRecall]
+autoTrigger: if false
+
+[hiddenAction_avrUpShields]
+autoTrigger: if false
+
+[hiddenAction_avrUpDamage]
+autoTrigger: if false
+
+[hiddenAction_avrUpArmour]
+autoTrigger: if false
+
+[hiddenAction_avrUpSpeed]
+autoTrigger: if false
+
+[hiddenAction_avrShieldLow]
+autoTrigger: if false
+
+[hiddenAction_avrShieldFull]
+autoTrigger: if false
+
+[hiddenAction_avrHvWant]
+autoTrigger: if false
+
+[hiddenAction_avrHvDone]
+autoTrigger: if false
+
+[hiddenAction_avrBroken]
+autoTrigger: if false
+
+[hiddenAction_avrFixed]
+autoTrigger: if false
+

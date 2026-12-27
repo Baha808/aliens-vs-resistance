@@ -1,0 +1,129 @@
+# =====================================================================
+#  SUPPLY, part 2: buildings that take orders for units (Orbital Pad, Stargate)
+#
+#  The team can count units with a tag, but it can't look into the queue of a building. So the building
+#  shows how many orders are waiting with its own tags: 3 orders = avr_q1, avr_q2 and avr_q3.
+#  avr_q0 = an order is finished and the unit is just arriving.
+#  Every order action needs  tags: avr_order  and avr_supply=1 in its price
+#  Up to 12 waiting orders in one building are counted
+# =====================================================================
+
+[hiddenAction_avrQ1On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 1 and not self.tags(includes='avr_q1')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q1
+
+[hiddenAction_avrQ1Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 1 and self.tags(includes='avr_q1')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q1
+
+[hiddenAction_avrQ2On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 2 and not self.tags(includes='avr_q2')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q2
+
+[hiddenAction_avrQ2Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 2 and self.tags(includes='avr_q2')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q2
+
+[hiddenAction_avrQ3On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 3 and not self.tags(includes='avr_q3')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q3
+
+[hiddenAction_avrQ3Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 3 and self.tags(includes='avr_q3')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q3
+
+[hiddenAction_avrQ4On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 4 and not self.tags(includes='avr_q4')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q4
+
+[hiddenAction_avrQ4Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 4 and self.tags(includes='avr_q4')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q4
+
+[hiddenAction_avrQ5On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 5 and not self.tags(includes='avr_q5')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q5
+
+[hiddenAction_avrQ5Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 5 and self.tags(includes='avr_q5')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q5
+
+[hiddenAction_avrQ6On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 6 and not self.tags(includes='avr_q6')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q6
+
+[hiddenAction_avrQ6Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 6 and self.tags(includes='avr_q6')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q6
+
+[hiddenAction_avrQ7On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 7 and not self.tags(includes='avr_q7')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q7
+
+[hiddenAction_avrQ7Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 7 and self.tags(includes='avr_q7')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q7
+
+[hiddenAction_avrQ8On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 8 and not self.tags(includes='avr_q8')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q8
+
+[hiddenAction_avrQ8Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 8 and self.tags(includes='avr_q8')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q8
+
+[hiddenAction_avrQ9On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 9 and not self.tags(includes='avr_q9')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q9
+
+[hiddenAction_avrQ9Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 9 and self.tags(includes='avr_q9')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q9
+
+[hiddenAction_avrQ10On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 10 and not self.tags(includes='avr_q10')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q10
+
+[hiddenAction_avrQ10Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 10 and self.tags(includes='avr_q10')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q10
+
+[hiddenAction_avrQ11On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 11 and not self.tags(includes='avr_q11')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q11
+
+[hiddenAction_avrQ11Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 11 and self.tags(includes='avr_q11')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q11
+
+[hiddenAction_avrQ12On]
+autoTrigger: if self.queueSize(withActionTag='avr_order') >= 12 and not self.tags(includes='avr_q12')
+autoTriggerCheckRate: every4Frames
+temporarilyAddTags: avr_q12
+
+[hiddenAction_avrQ12Off]
+autoTrigger: if self.queueSize(withActionTag='avr_order') < 12 and self.tags(includes='avr_q12')
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_q12

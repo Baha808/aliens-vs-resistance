@@ -1,0 +1,88 @@
+# Changelog
+
+The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
+work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
+
+## 0.6.0 (28 December 2026)
+
+### Added
+- New vehicle: **Aspan**, a truck with a quad cannon against aircraft and infantry. 1400 credits, needs the Garage.
+- **Sarmat** (Pickup) has its own gun on the roof. Near a Hangar it can be upgraded to the Enforcer's lasgun, then to the Peacekeeper's sniper.
+
+### Changed
+- New names for the human vehicles: Pickup is now **Sarmat**, Shegirtke **Kipchak**, Tulpar **Naiman**, Tasbaqa **Oghuz**.
+- Sarmat carries 5 infantry. They no longer shoot from the back.
+- Kipchak is a cheaper, armoured tank: 900 credits, armour 4, and it takes only 1 supply.
+- The aliens' button at the start of a match shows the new Beacon.
+
+### Fixed
+- The mod didn't load because the effect "plasma_charge" was missing from the Sarmat.
+- Every update is now loaded with the game's own loading code before it goes out, so errors like this one are found earlier.
+
+## 0.5.0 (27 December 2026)
+
+### Added
+- New alien unit: **Watcher**, a very tall four-legged walker from the Stargate. It leans down to get out, and aircraft can attack it too.
+- New alien unit: **Despot**, who calls down orbital strikes, and his building, the **Orbital Strike Command**. Only one Despot at a time.
+- Ready button and match clock: the match starts when everybody is ready.
+- Unit caps: 100 supply for the aliens, 200 for the humans. Infantry takes 1, vehicles 2.
+
+### Changed
+- Strategic points keep giving radicalization and authority after their resources have run out.
+- Only one Commissar or General at a time.
+- The humans start with 2 Field Engineers and 1 Sarbaz. An Anchor gives 6 supply.
+- Maps are about five times smaller as files (36 MB down to 7 MB).
+- The mod uses less memory (about 1.9 GB down to 1.3 GB, estimated) and draws fewer pictures when zoomed out.
+
+## 0.4.0 (26 December 2026)
+
+### Added
+- New map: **Baiqongyr**, 3 against 3 on a space station.
+- **Commissar** and **General**, paid with radicalization, with Forced March and Last Stand. A General makes the Sarbaz stronger.
+- New alien unit: **Inquisitor**, a UFO with a laser beam that gets stronger the longer it burns.
+- Vehicles made out of junk: **Kipchak** (Shegirtke), **Naiman** (Tulpar) and **Oghuz** (Tasbaqa), with two Hangar add-ons, the **Garage** and the **Foundry**.
+- **Batyr**, a big fighter in the parts of a dead exosuit, with a grenade launcher.
+- **Ulan**, a new unit with a junk jetpack and two pistols. The basic infantry, called Ulan until then, is now **Sarbaz**.
+- High ground: units can't see up a cliff, and can't attack what is hidden in the fog.
+
+### Changed
+- All alien units with a pilot except the Abductor are now thin exosuits instead of bulky mechs, and the pilots wear glass helmets.
+- New look for the infantry, all alien buildings, the Orbiter and its builder drones.
+- The aliens' guns are slimmer.
+- The Armory is an add-on of the Barracks. Add-ons can be placed on any side.
+- The mod uses much less memory than before.
+
+### Removed
+- The howitzer, the transport helicopter and its helipad: too advanced for a guerrilla army.
+
+## 0.3.0 (25 December 2026)
+
+### Added
+- First maps: **Kokaral** (2 players), **Disco Bloodbath** (4 players) and **Qatonqaraghay** (4 players), with their own ground.
+- **Sarmat** (Pickup), **Outpost** and **Walls** for the humans.
+- **Anchor**, **Ion Cannon** and **HV Source** for the aliens. Alien buildings have shields.
+- Supply drops: a helicopter brings crates to a captured strategic point, and Field Engineers unload them.
+- **Critical locations**: strategic points that give more, but run out sooner.
+- Plasma Generators for the aliens. They run out, so both sides have to expand.
+- Aiming up at aircraft.
+
+### Removed
+- Trenches, replaced by walls.
+- The drone carrier.
+
+## 0.2.0 (24 December 2026)
+
+### Added
+- The human side: infantry with AK-47, RPG, sniper rifle or flamethrower, **Field Engineer**, Headquarters, Barracks, Armory and Hangar.
+- Scrap from dead aliens, which pays for human units, and radicalization for killing them.
+- **Drone Manufactory** and the Shahed drone.
+- **Stargate** and the Abductor's Afterburn.
+- The Orbiter can warp units to itself.
+
+## 0.1.0 (23 December 2026)
+
+### Added
+- The alien side: **Orbiter** with its builder drones, **Abductor**, **Enforcer**, **Gendarme**, **Executor** and **Peacekeeper**.
+- Alien buildings that drop from orbit: **The Beacon**, **Orbital Pad**, **The Precinct** and **The Spire**.
+- Energy, Authority and research at the buildings.
+- English, Russian and Kazakh texts.

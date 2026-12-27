@@ -1,0 +1,74 @@
+# =====================================================================
+#  SUPPLY of the aliens - copied by The Beacon, the Orbiter, the Anchor, the Orbital Pad and the Stargate
+#
+#  Every alien unit takes 1 supply, the Orbiter and its drones take none. There is room for
+#  supplyStart units from the start, every finished Anchor adds supplyAnchor, up to supplyCap.
+#  The humans have their own one: humans/shared/supply.template
+#
+#  Orders pay for it (avr_supply=1 in the price). Nothing is given back when a unit dies: a few times a
+#  second the units (tags avr_mech, avr_abductor) and the waiting orders (tags avr_q0 - avr_q12, see
+#  supply_orders.template) are counted, and the free supply is set to what is left. It waits a moment
+#  (supplyWait) before it does that, because the tags need a moment after a click, and it starts to
+#  wait again when something is ordered or cancelled in the meantime (supSeen).
+#  Losing an Anchor kills nobody, but nothing new can be ordered until there is room again.
+#
+#  A NEW UNIT that takes supply: give it the tag avr_mech, or add its own tag in avrSupplyCount.
+# =====================================================================
+
+[core]
+# EASY TO TUNE
+@global supplyStart: 2
+@global supplyAnchor: 6
+# never more than this, however many Anchors there are
+@global supplyCap: 100
+@global supplyWait: 0.9
+@global supplyWaitDown: 0.45
+# computer players don't know about supply
+@global supplyComputer: 40
+@memory supMax: float
+@memory supUsed: float
+@memory supFree: float
+@memory supWait: float
+@memory supSeen: float
+
+[hiddenAction_avrSupplyCount]
+autoTrigger: if not self.isOnNeutralTeam()
+autoTriggerCheckRate: every8Frames
+setUnitMemory: supMax = min(${supplyCap}, (${supplyStart} + (${supplyAnchor} * self.numberOfUnitsInTeam(withTag='avr_anchor'))) + select(self.isControlledByAI(), ${supplyComputer}, 0)), supUsed = self.numberOfUnitsInTeam(withTag='avr_mech') + self.numberOfUnitsInTeam(withTag='avr_abductor') + self.numberOfUnitsInTeam(withTag='avr_q0') + self.numberOfUnitsInTeam(withTag='avr_q1') + self.numberOfUnitsInTeam(withTag='avr_q2') + self.numberOfUnitsInTeam(withTag='avr_q3') + self.numberOfUnitsInTeam(withTag='avr_q4') + self.numberOfUnitsInTeam(withTag='avr_q5') + self.numberOfUnitsInTeam(withTag='avr_q6') + self.numberOfUnitsInTeam(withTag='avr_q7') + self.numberOfUnitsInTeam(withTag='avr_q8') + self.numberOfUnitsInTeam(withTag='avr_q9') + self.numberOfUnitsInTeam(withTag='avr_q10') + self.numberOfUnitsInTeam(withTag='avr_q11') + self.numberOfUnitsInTeam(withTag='avr_q12')
+alsoTriggerAction: avrSupplyFree, avrSupplySame, avrSupplyDiffers, avrSupplySet
+
+[hiddenAction_avrSupplyFree]
+buildSpeed: 0s
+setUnitMemory: supFree = max(0, memory.supMax - memory.supUsed) + 0.01
+
+[hiddenAction_avrSupplySame]
+buildSpeed: 0s
+requireConditional: if max(self.resource.avr_supply - memory.supFree, memory.supFree - self.resource.avr_supply) < 0.5
+setUnitMemory: supWait = 0
+
+[hiddenAction_avrSupplyDiffers]
+buildSpeed: 0s
+requireConditional: if max(self.resource.avr_supply - memory.supFree, memory.supFree - self.resource.avr_supply) >= 0.5 and (memory.supWait <= 0 or max(self.resource.avr_supply - memory.supSeen, memory.supSeen - self.resource.avr_supply) > 0.5)
+setUnitMemory: supWait = self.timeAlive(), supSeen = self.resource.avr_supply
+
+[hiddenAction_avrSupplySet]
+buildSpeed: 0s
+requireConditional: if max(self.resource.avr_supply - memory.supFree, memory.supFree - self.resource.avr_supply) >= 0.5 and memory.supWait > 0 and (self.timeAlive() - memory.supWait) >= select(self.resource.avr_supply > memory.supFree, ${supplyWaitDown}, ${supplyWait})
+setResourcesWithLogic: avr_supply = memory.supFree
+setUnitMemory: supWait = 0
+
+# only to read: used / there is
+[action_avrSupply]
+text: Supply: %{int(memory.supUsed)} / %{int(memory.supMax)}
+text_ru: Лимит: %{int(memory.supUsed)} / %{int(memory.supMax)}
+text_kk: Лимит: %{int(memory.supUsed)} / %{int(memory.supMax)}
+description: Every alien unit takes 1 supply, the Orbiter and its drones take none.\n- 2 from the start\n- 6 more for every Anchor, the Orbiter builds them\n- 100 at most
+description_ru: Каждый юнит пришельцев занимает 1 лимит, Орбитер и его дроны не занимают.\n- 2 с самого начала\n- Ещё 6 за каждый Якорь, их строит Орбитер\n- Не больше 100
+description_kk: Жатғаламдықтардың әр бірлігі 1 лимит алады, Орбитер мен оның дрондары алмайды.\n- Басынан 2\n- Әр Зәкір үшін тағы 6, оларды Орбитер салады\n- Ең көбі 100
+iconImage: ROOT:emblems/supply.png
+displayType: action
+pos: 9
+buildSpeed: 0s
+isVisible: if self.tags(includes='avr_showSupply')
+isActive: false
+ai_isDisabled: true

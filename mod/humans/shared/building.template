@@ -1,0 +1,41 @@
+# =====================================================================
+#  BUILDINGS OF THE HUMANS - what Headquarters, Barracks and Hangar share
+#
+#  THE DOOR: memory.hold keeps it open for some time, memory.door 0 = closed .. 1 = open.
+#  An order that is done sets a flag and hold; the unit comes out when the door is open.
+#
+#  HOW TO ADD A UNIT: copy the two blocks [action_...] and [hiddenAction_...Out] from
+#  humans/barracks/barracks.ini, give them new names and use the next flag (2, 3 ... 19).
+# =====================================================================
+
+[core]
+class: CustomUnitMetadata
+techLevel: 1
+isBuilding: true
+isBio: false
+numBitsOnDeath: 40
+autoTriggerCooldownTime: 0.2s
+
+@memory hold: float
+@memory door: float
+updateUnitMemory: hold=max(0, memory.hold - 0.1), door=max(0, min(1, memory.door + select(memory.hold > 0, 0.25, 0 - 0.2)))
+updateUnitMemoryRate: 0.1s
+
+[canBuild_rally]
+name: setRally
+pos: 0.1
+
+[attack]
+canAttack: false
+canAttackFlyingUnits: false
+canAttackLandUnits: false
+canAttackUnderwaterUnits: false
+maxAttackRange: 0
+
+[movement]
+movementType: NONE
+moveSpeed: 0
+moveAccelerationSpeed: 0.01
+moveDecelerationSpeed: 0.01
+maxTurnSpeed: 0
+turnAcceleration: 0.1

@@ -1,0 +1,102 @@
+# =====================================================================
+#  SCRAP - what a dead alien unit leaves behind. Shared by the four sizes in this folder
+#
+#  Which unit leaves which one: unitsSpawnedOnDeath in the file of the unit (the Orbiter:
+#  [hiddenAction_shotDown] in hive_moon.ini).
+#  A Field Engineer takes it apart (humans/engineer/engineer.ini), the player gets what is in price.
+#  The resource avr_scrap is in all-units.template.
+#
+#  EASY TO TUNE: price = how much scrap is in it, resourceRate = how fast it is taken apart (higher
+#  is faster), lifeTime = after how many seconds it is gone.
+# =====================================================================
+
+[core]
+class: CustomUnitMetadata
+techLevel: 1
+buildSpeed: 1s
+maxHp: 100
+mass: 9000
+isBio: false
+isBuilding: true
+footprint: 0,0,0,0
+constructionFootprint: 0,0,0,0
+disableAllUnitCollisions: true
+tags: avr_scrap, avr_noStun, abdNoPick
+@global lifeTime: 300
+@memory look: float
+
+resourceMaxConcurrentReclaimingThis: 4
+switchPriceWithStreamingCost: false
+
+stayNeutral: true
+createNeutral: true
+isUnselectable: true
+isUnselectableAsTarget: false
+canNotBeDirectlyAttacked: true
+canNotBeDamaged: true
+isUnrepairableUnit: true
+ignoreInUnitCapCalculation: true
+showOnMinimap: false
+showInEditor: false
+fogOfWarSightRange: 0
+explodeOnDeath: false
+hideScorchMark: true
+numBitsOnDeath: 0
+autoTriggerCooldownTime: 0.2s
+
+# four different pictures
+[hiddenAction_face]
+autoTrigger: if memory.look <= 0
+autoTriggerCheckRate: every4Frames
+setUnitMemory: look = 1 + int(rnd(0, 3.99))
+
+# nobody can get it out of the water, and it doesn't lie there forever
+[hiddenAction_gone]
+autoTrigger: if self.isOverwater() or self.timeAlive() > ${lifeTime}
+deleteSelf: true
+
+[graphics]
+image: ROOT:aliens/scrap/blank.png
+image_wreak: NONE
+image_shadow: NONE
+showHealthBar: false
+drawLayer: wreaks
+disableLowHpFire: true
+disableLowHpSmoke: true
+
+[decal_scorch]
+order: 0.5
+teamColors: false
+alwaysStartDirAtZero: true
+frame: max(0, int(memory.look) - 1)
+alpha: max(0, min(1, (${lifeTime} - self.timeAlive()) / 8))
+isVisible: if memory.look > 0
+
+# gets smaller while it is taken apart
+[decal_pile]
+order: 1
+teamColors: false
+alwaysStartDirAtZero: true
+frame: max(0, int(memory.look) - 1)
+imageScale: 0.7 + 0.3 * max(0, min(1, self.hp / 100))
+alpha: max(0, min(1, (${lifeTime} - self.timeAlive()) / 8))
+isVisible: if memory.look > 0
+
+[attack]
+canAttack: false
+canAttackFlyingUnits: false
+canAttackLandUnits: false
+canAttackUnderwaterUnits: false
+maxAttackRange: 0
+
+[ai]
+lowPriorityTargetForOtherUnits: true
+notPassivelyTargetedByOtherUnits: true
+
+[movement]
+movementType: NONE
+moveSpeed: 0
+moveAccelerationSpeed: 0.01
+moveDecelerationSpeed: 0.01
+maxTurnSpeed: 0
+turnAcceleration: 0.1

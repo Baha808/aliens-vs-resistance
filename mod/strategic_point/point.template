@@ -1,0 +1,218 @@
+# =====================================================================
+#  EVERY STRATEGIC POINT THAT CAN BE TAKEN by standing on it: the neutral one, the ones that alien
+#  or human players own (strategic_point.ini) and the one of the Resistance (supply_point.ini)
+#
+#  EASY TO TUNE: capRange (make range.png as big, it is drawn for 130), capTime = seconds
+#  to take a neutral point, loseTime = seconds until the point of somebody else is neutral again
+# =====================================================================
+
+[core]
+class: CustomUnitMetadata
+
+@global capRange: 130
+@global capTime: 17
+@global loseTime: 21
+
+price: 0
+techLevel: 1
+buildSpeed: 1s
+maxHp: 1000
+mass: 20000
+isBuilding: true
+isBio: false
+footprint: -1,-1,1,1
+constructionFootprint: -1,-1,1,1
+radius: 30
+displayRadius: 40
+fogOfWarSightRange: 12
+tags: avr_point, avr_noStun, abdNoPick
+
+canNotBeDirectlyAttacked: true
+canNotBeDamaged: true
+disableDeathOnZeroHp: true
+isUnrepairableUnit: true
+ignoreInUnitCapCalculation: true
+explodeOnDeath: false
+hideScorchMark: true
+autoTriggerCooldownTime: 0.3s
+
+# who = nearest unit that can take it, foe = nearest enemy of who
+@memory who: unit
+@memory foe: unit
+@memory whoTeam: float
+@memory contested: float
+# capTeam = the team it is being taken by, push = 1 more, 0 stop, -1 less
+@memory capTeam: float
+@memory push: float
+updateUnitMemory: cap=max(0, min(1, memory.cap + select(memory.push > 0, ${0.1 / capTime}, select(memory.push < 0, 0 - ${0.1 / loseTime}, 0))))
+updateUnitMemoryRate: 0.1s
+
+#---------------------- while it is neutral
+[hiddenAction_look]
+autoTrigger: if self.isOnNeutralTeam()
+setUnitMemory: who = self.nearestUnit(withinRange=${capRange}, withTag='avr_capturer', relation='any')
+alsoTriggerAction: seeNobody, seeSomebody, seeAlone, seeContest, decide
+
+[hiddenAction_seeNobody]
+buildSpeed: 0s
+requireConditional: if memory.who == nullUnit
+setUnitMemory: whoTeam = 0 - 1, contested = 0
+
+[hiddenAction_seeSomebody]
+buildSpeed: 0s
+requireConditional: if memory.who != nullUnit
+setUnitMemory: whoTeam = memory.who.teamId, foe = memory.who.nearestUnit(withinRange=${capRange*2}, withTag='avr_capturer', relation='enemy')
+
+[hiddenAction_seeAlone]
+buildSpeed: 0s
+requireConditional: if memory.foe == nullUnit or distanceBetween(self, memory.foe) > ${capRange}
+setUnitMemory: contested = 0
+
+[hiddenAction_seeContest]
+buildSpeed: 0s
+requireConditional: if memory.who != nullUnit and memory.foe != nullUnit and distanceBetween(self, memory.foe) <= ${capRange}
+setUnitMemory: contested = 1
+
+[hiddenAction_decide]
+buildSpeed: 0s
+setUnitMemory: push = select(memory.whoTeam < 0, 0 - 1, select(memory.contested > 0, 0, select(memory.whoTeam == memory.capTeam or memory.cap <= 0, 1, 0 - 1))), capTeam = select(memory.whoTeam >= 0 and memory.cap <= 0, memory.whoTeam, memory.capTeam)
+
+[hiddenAction_taken]
+autoTrigger: if self.isOnNeutralTeam() and memory.cap >= 1
+switchToTeam: memory.capTeam
+setUnitMemory: push = 1
+spawnEffects: CUSTOM:takenRing
+playSoundAtUnit: click_add
+
+#---------------------- while somebody owns it
+[hiddenAction_hold]
+autoTrigger: if not self.isOnNeutralTeam()
+setUnitMemory: push = select(self.numberOfUnitsInEnemyTeam(withinRange=${capRange}, greaterThan=0, withTag='avr_capturer') and not self.numberOfUnitsInTeam(withinRange=${capRange}, greaterThan=0, withTag='avr_capturer'), 0 - 1, 1)
+
+[hiddenAction_warnOwner]
+autoTrigger: if not self.isOnNeutralTeam() and memory.cap < 0.9 and not self.hasFlag(id=13)
+addResources: setFlag=13
+showMessageToPlayer: An enemy is taking one of your strategic points!
+showMessageToPlayer_ru: Враг захватывает одну из ваших стратегических точек!
+showMessageToPlayer_kk: Жау стратегиялық нүктелеріңнің бірін басып алып жатыр!
+playSoundToPlayer: warning
+
+[hiddenAction_safeAgain]
+autoTrigger: if self.hasFlag(id=13) and memory.cap >= 1
+addResources: unsetFlag=13
+
+[hiddenAction_lost]
+autoTrigger: if not self.isOnNeutralTeam() and memory.cap <= 0
+addResources: unsetFlag=13-14
+showMessageToPlayer: You have lost a strategic point.
+showMessageToPlayer_ru: Вы потеряли стратегическую точку.
+showMessageToPlayer_kk: Сен стратегиялық нүктеден айырылдың.
+alsoTriggerAction: goNeutral
+
+[hiddenAction_goNeutral]
+buildSpeed: 0s
+switchToNeutralTeam: true
+
+#---------------------- pictures
+[graphics]
+image: ROOT:strategic_point/blank.png
+image_wreak: NONE
+image_shadow: NONE
+showHealthBar: false
+
+[decal_point]
+order: 1
+image: ROOT:strategic_point/point.png
+frame_width: 84
+frame_height: 88
+xOffsetAbsolute: 1
+yOffsetAbsolute: -8
+frame: int(self.timeAlive() * 4) % 6
+teamColors: false
+alwaysStartDirAtZero: true
+
+[decal_flagWhite]
+order: 3
+layer: onTop
+image: ROOT:strategic_point/flag_white.png
+frame_width: 30
+frame_height: 24
+frame: int(self.timeAlive() * 9) % 8
+xOffsetAbsolute: 20
+yOffsetAbsolute: ((1 - memory.cap) * 24) - 37
+teamColors: false
+alwaysStartDirAtZero: true
+isVisible: if self.isOnNeutralTeam() and memory.cap > 0
+
+[decal_flagTeam]
+hOffset: 0
+order: 3.0004
+layer: onTop
+image: ROOT:strategic_point/flag_team_t.png
+frame_width: 30
+frame_height: 24
+frame: int(self.timeAlive() * 9) % 8
+xOffsetAbsolute: 20
+yOffsetAbsolute: ((1 - memory.cap) * 24) - 37
+teamColors: true
+alwaysStartDirAtZero: true
+isVisible: if not self.isOnNeutralTeam()
+
+# ring that fills up: white = being taken, orange = two sides are fighting for it,
+# red = its owner is losing it
+[decal_ringTaking]
+order: 4
+layer: onTop
+image: ROOT:strategic_point/progress.png
+frame_width: 94
+frame_height: 94
+frame: min(23, int(memory.cap * 23))
+teamColors: false
+alwaysStartDirAtZero: true
+isVisible: if self.isOnNeutralTeam() and memory.cap > 0 and memory.contested < 1
+
+[decal_ringContested]
+@copyFromSection: decal_ringTaking
+color: #FF9030
+isVisible: if self.isOnNeutralTeam() and memory.contested > 0
+
+[decal_ringLosing]
+@copyFromSection: decal_ringTaking
+color: #FF4030
+isVisible: if not self.isOnNeutralTeam() and memory.cap < 1
+
+# how close a unit has to be
+[decal_range]
+order: 2
+layer: onTop
+image: ROOT:strategic_point/range.png
+teamColors: false
+alwaysStartDirAtZero: true
+isVisible: if memory.cap > 0 and memory.cap < 1
+
+[effect_takenRing]
+image: SHARED:glow_sharp.png
+life: 45
+attachedToUnit: false
+fadeOut: true
+color: #FFFFFF
+teamColorRatio: 0.7
+scaleFrom: 0.5
+scaleTo: 4
+alpha: 0.9
+drawUnderUnits: false
+
+[attack]
+canAttack: false
+canAttackFlyingUnits: false
+canAttackLandUnits: false
+canAttackUnderwaterUnits: false
+maxAttackRange: 0
+
+[movement]
+movementType: NONE
+moveSpeed: 0
+moveAccelerationSpeed: 0.01
+moveDecelerationSpeed: 0.01
+maxTurnSpeed: 0
+turnAcceleration: 0.1

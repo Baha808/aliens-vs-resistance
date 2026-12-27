@@ -1,0 +1,718 @@
+# Applied to every unit in this mod.
+# Global resources live here so every unit can use them no matter which file loads first.
+
+# The clock of the match at the top of the screen, minutes : tens of seconds, seconds. start/clock.ini sets it, it starts with the battle.
+# 0.01 minutes are shown as 0, with 0 the clock isn't shown
+[global_resource_avr_clock]
+displayName: Time
+displayName_ru: Время
+displayName_kk: Уақыт
+displayColor: #D9E4D4
+displayPos: 1
+displayRoundedDown: true
+iconImage: ROOT:start/clock.png
+displayNameHideWhenIconShownInText: true
+displayNameHideWhenIconShownInHUD: true
+displayTextAppendResource: avr_clockTens
+
+[global_resource_avr_clockTens]
+displayName: Tens of seconds
+displayName_ru: Десятки секунд
+displayName_kk: Ондаған секунд
+hidden: true
+displayColor: #D9E4D4
+displayWhenZero: true
+displayRoundedDown: true
+displayTextPrefix: :
+displayTextAppendResource: avr_clockOnes
+
+[global_resource_avr_clockOnes]
+displayName: Seconds
+displayName_ru: Секунды
+displayName_kk: Секунд
+hidden: true
+displayColor: #D9E4D4
+displayWhenZero: true
+displayRoundedDown: true
+displayTextPrefix:
+
+[global_resource_avr_ufoRespawn]
+displayName: Orbiter rebuild
+displayName_ru: Восстановление Орбитера
+displayName_kk: Орбитерді қалпына келтіру
+displayNameShort: Orbiter
+displayNameShort_ru: Орбитер
+displayNameShort_kk: Орбитер
+displayColor: #00FFAA
+displayTextPostfix: s
+displayTextPostfix_ru:  с
+displayTextPostfix_kk:  с
+displayRoundedDown: true
+
+[global_resource_avr_ufoDeaths]
+displayName: UFO losses
+displayName_ru: Потери НЛО
+displayName_kk: ҰЗО шығындары
+hidden: true
+
+[global_resource_avr_ufoBeaconSeq]
+displayName: UFO respawn point id
+displayName_ru: Номер точки возрождения НЛО
+displayName_kk: ҰЗО қайта пайда болу нүктесінің нөмірі
+hidden: true
+
+# The emblems at the top of the screen and in the prices. A resource is only shown while the
+# player has some of it, so each side only sees its own ones: The Beacon and the Headquarters
+# give 0.01 of theirs at the start, that is shown as 0.
+#
+# Energy (yellow lightning) pays for units and buildings of the aliens, Authority (crown) for research.
+# Both come from the Plasma Generators (aliens/generator), a little Energy comes from The Beacon.
+[global_resource_avr_energy]
+displayName: Energy
+displayName_ru: Энергия
+displayName_kk: Энергия
+displayNameShort: Energy
+displayNameShort_ru: Энергия
+displayNameShort_kk: Энергия
+displayColor: #FFE83D
+displayRoundedDown: true
+iconImage: ROOT:emblems/energy.png
+displayNameHideWhenIconShownInText: true
+displayNameHideWhenIconShownInHUD: true
+
+[global_resource_avr_authority]
+displayName: Authority
+displayName_ru: Власть
+displayName_kk: Билік
+displayNameShort: Authority
+displayNameShort_ru: Власть
+displayNameShort_kk: Билік
+displayColor: #FFB84D
+displayRoundedDown: true
+iconImage: ROOT:emblems/authority.png
+displayNameHideWhenIconShownInText: true
+displayNameHideWhenIconShownInHUD: true
+
+# The Resistance has credits (supply crates, strategic_point) and Radicalization (fist), it comes from killed aliens (aliens/scrap/radical.template) and from every strategic point they hold (strategic_point/supply_point.ini)
+[global_resource_avr_radical]
+displayName: Radicalization
+displayName_ru: Радикализация
+displayName_kk: Радикалдану
+displayNameShort: Radicalization
+displayNameShort_ru: Радикализация
+displayNameShort_kk: Радикалдану
+displayColor: #FF7A5C
+displayRoundedDown: true
+iconImage: ROOT:emblems/radicalization.png
+displayNameHideWhenIconShownInText: true
+displayNameHideWhenIconShownInHUD: true
+
+# Scrap comes from dead alien units (aliens/scrap), it pays for alien guns on vehicles
+[global_resource_avr_scrap]
+displayName: Scrap
+displayName_ru: Лом
+displayName_kk: Темір-терсек
+displayNameShort: Scrap
+displayNameShort_ru: Лом
+displayNameShort_kk: Темір-терсек
+displayColor: #C9B8F0
+displayRoundedDown: true
+iconImage: ROOT:emblems/scrap.png
+displayNameHideWhenIconShownInText: true
+displayNameHideWhenIconShownInHUD: true
+
+# Supply (orb): how much room for units is left. It is worked out again and again in
+# aliens/shared/supply.template and humans/shared/supply.template, and shown as 0 when it is 0.01
+[global_resource_avr_supply]
+displayName: Supply
+displayName_ru: Лимит
+displayName_kk: Лимит
+displayNameShort: Supply
+displayNameShort_ru: Лимит
+displayNameShort_kk: Лимит
+displayColor: #7CF2B0
+displayRoundedDown: true
+iconImage: ROOT:emblems/supply.png
+displayNameHideWhenIconShownInText: true
+displayNameHideWhenIconShownInHUD: true
+
+# progress of the authorisation that is running at The Beacon
+[global_resource_avr_auth]
+displayName: Authorisation
+displayName_ru: Разрешение
+displayName_kk: Рұқсат
+displayNameShort: Authorisation
+displayNameShort_ru: Разрешение
+displayNameShort_kk: Рұқсат
+displayColor: #AA88FF
+displayTextPostfix: %
+displayTextPostfix_ru: %
+displayTextPostfix_kk: %
+displayRoundedDown: true
+
+#=====================================================================
+# STUN - works on every unit of this mod (units from the game itself or from
+# other mods don't read this file, so they can't be stunned)
+#
+# Three things start it:
+#   - an enemy avr_stunPulse closer than stunRange (Overcharge of the Gendarme,
+#     aliens/gendarme/overcharge_pulse.ini)
+#   - an enemy avr_stunPulseSmall closer than stunGrenadeRange (Stun Grenade of the
+#     Enforcer, aliens/enforcer/stun_pulse.ini)
+#   - damage from a projectile with   tags: avr_stun
+# A stunned unit can't move, turn or shoot. For its abilities use
+#    isLocked: if self.tags(includes='avr_stunned')
+# and add this to the canAttackCondition of its turrets:
+#    not self.tags(includes='avr_stunned')
+#
+# How long: stunTime. resetUnitStats undoes the upgrades below too, so the end of a
+# stun removes the avr_has... tags and they are put on again right away. The same goes
+# for Overheat (avr_hasHeat, Executor), Afterburn (avr_hasBurn, Abductor) and the range of the
+# Rebels' weapons (avr_hasGun, humans/rebel/rebel.ini). Overheat and Afterburn end with
+# avrStunReset too.
+#=====================================================================
+[core]
+# keep this the same as overRange in gendarme.ini
+@global stunRange: 200
+# keep this the same as stunGrenadeRadius in enforcer.ini
+@global stunGrenadeRange: 100
+@global stunTime: 3
+@memory avrStunEnd: float
+@memory avrKeepShield: float
+# the same for the health a Sarbaz has from a General (humans/commissar/orders.template)
+@memory avrKeepHp: float
+@memory avrMeltEnd: float
+@memory avrSlowEnd: float
+# grenades of the Batyr, see SLOWED below: how close, how long, how much slower (0.4 = 40%), the Orbiter only slowMoon
+@global slowRange: 40
+@global slowTime: 2
+@global slowPart: 0.4
+@global slowMoon: 0.2
+# Executor laser: how long the armour is gone
+@global meltTime: 4
+
+# upgrades from The Beacon, see UPGRADES below
+@global upShields: 0.25
+@global upDamage: 0.2
+@global upArmour: 3
+@global upSpeed: 0.15
+# Recall of the Orbiter: how far from the spot it reaches (the picture recall_ring.png is made for 200)
+@global recallRange: 200
+@memory avrRecallEnd: float
+# Orbiter: it gives its own shield to a unit in packets of this size, about 7.5 packets per second
+# (80 = 600 per second). What the unit gets, the Orbiter loses. How far it reaches: chargeRange in hive_moon.ini
+@global moonShieldStep: 80
+# HV Source: shield and energy that a unit gets with every packet, about 7.5 packets per second
+# (40 = 300 shield per second, 2 = 15 energy per second)
+@global hvShieldStep: 40
+@global hvEnergyStep: 2
+maxShield: 0
+armour: 0
+
+[hiddenAction_avrStunByPulse]
+autoTrigger: if not self.tags(includes='avr_noStun') and memory.avrStunEnd < (self.timeAlive() + ${stunTime} - 1) and (self.numberOfUnitsInEnemyTeam(withinRange=${stunRange}, greaterThan=0, withTag='avr_stunPulse') or self.numberOfUnitsInEnemyTeam(withinRange=${stunGrenadeRange}, greaterThan=0, withTag='avr_stunPulseSmall')) and not self.tags(includes='avr_moonDocked') and not self.tags(includes='avr_ufoDowned') and not self.tags(includes='avr_forceField')
+autoTriggerCheckRate: every4Frames
+alsoTriggerAction: avrStunApply
+
+[hiddenAction_avrStunByDamage]
+autoTriggerOnEvent: tookDamage(withTag="avr_stun")
+requireConditional: if not self.tags(includes='avr_noStun')
+alsoTriggerAction: avrStunApply
+
+[hiddenAction_avrStunApply]
+buildSpeed: 0s
+setUnitMemory: avrStunEnd = self.timeAlive() + ${stunTime}
+setUnitStats: moveSpeed=0, maxTurnSpeed=0, maxAttackRange=1, shootDamageMultiplier=0
+temporarilyAddTags: avr_stunned
+alsoQueueAction: avrStunHold
+
+# keeps it busy, so it can't walk away or use abilities (not for buildings: this
+# would stop what they are making)
+[hiddenAction_avrStunHold]
+requireConditional: if not self.tags(includes='avr_beacon') and not self.tags(includes='avr_orbitalPad') and not self.tags(includes='avr_precinctAny') and not self.tags(includes='avr_spireAny') and not self.tags(includes='avr_strikeAny') and not self.tags(includes='avr_site') and not self.tags(includes='avr_generator') and not self.tags(includes='avr_stargate') and not self.tags(includes='avr_anchor') and not self.tags(includes='avr_ionCannon') and not self.tags(includes='avr_hvSource')
+buildSpeed: ${stunTime}s
+highPriorityQueue: true
+allowMultipleInQueue: false
+canPlayerCancel: false
+whenBuilding_cannotMove: true
+
+[hiddenAction_avrStunEnd]
+autoTrigger: if memory.avrStunEnd > 0 and self.timeAlive() >= memory.avrStunEnd
+autoTriggerCheckRate: every4Frames
+setUnitMemory: avrStunEnd = 0, avrKeepShield = select(self.tags(includes='avr_hasShields'), self.shield, 0), avrKeepHp = select(self.tags(includes='avr_generalOn'), self.hp, 0)
+alsoTriggerAction: avrStunReset
+
+[hiddenAction_avrStunReset]
+buildSpeed: 0s
+resetUnitStats: true
+temporarilyRemoveTags: avr_stunned, avr_hasShields, avr_hasDamage, avr_hasArmour, avr_hasSpeed, avr_hasHeat, avr_hasBurn, avr_hasGun, avr_marchOn, avr_standOn, avr_generalOn, avr_generalSpeed, avr_slowed, avr_gravOn, avr_gammaOn
+
+# lightning crawling over it
+[decal_avrStunArcs]
+layer: onTop
+image: ROOT:aliens/shared/stun_arcs.png
+total_frames: 4
+frame: int(self.timeAlive() * 14) % 4
+imageScale: select(self.tags(includes='avr_moon') or self.tags(includes='avr_beacon') or self.tags(includes='avr_orbitalPad') or self.tags(includes='avr_precinctAny') or self.tags(includes='avr_spireAny') or self.tags(includes='avr_strikeAny') or self.tags(includes='avr_stargate'), 3, select(self.tags(includes='avr_mech'), 1.6, 1))
+yOffsetAbsolute: select(self.tags(includes='avr_mech'), -18, 0)
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if memory.avrStunEnd > 0
+
+#=====================================================================
+# SEEN OR NOT: the Naiman and the ion artillery of the Peacekeeper (tag avr_outranges) reach further than they see. Whoever is in
+# reach of them, but not in sight of any enemy, gets the tag avr_unseen, and they can't shoot at that (canOnlyAttackUnitsWithoutTags).
+# Everybody sees 320 far or a bit more, avr_shortSight 180, avr_farSight 440 or more. A new unit with fogOfWarSightRange below 14 or from
+# 22 on needs one of these tags.
+#=====================================================================
+[hiddenAction_avrUnseenOn]
+autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (not self.tags(includes='avr_unseen') and ((self.numberOfUnitsInEnemyTeam(withinRange=430, greaterThan=0, withTag='avr_outranges') and not (self.numberOfUnitsInEnemyTeam(withinRange=320) > self.numberOfUnitsInEnemyTeam(withinRange=320, withTag='avr_shortSight') or self.numberOfUnitsInEnemyTeam(withinRange=440, greaterThan=0, withTag='avr_farSight') or self.numberOfUnitsInEnemyTeam(withinRange=180, greaterThan=0, withTag='avr_shortSight'))) or ((self.tags(includes='avr_on1') and not (self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_on1') or self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_flyer'))) or (self.tags(includes='avr_on2') and not (self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_on2') or self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_flyer'))))))
+autoTriggerCheckRate: every8Frames
+temporarilyAddTags: avr_unseen
+
+[hiddenAction_avrUnseenOff]
+autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (self.tags(includes='avr_unseen') and (self.numberOfUnitsInEnemyTeam(withinRange=320) > self.numberOfUnitsInEnemyTeam(withinRange=320, withTag='avr_shortSight') or self.numberOfUnitsInEnemyTeam(withinRange=440, greaterThan=0, withTag='avr_farSight') or self.numberOfUnitsInEnemyTeam(withinRange=180, greaterThan=0, withTag='avr_shortSight')) and not ((self.tags(includes='avr_on1') and not (self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_on1') or self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_flyer'))) or (self.tags(includes='avr_on2') and not (self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_on2') or self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_flyer')))))
+autoTriggerCheckRate: every8Frames
+temporarilyRemoveTags: avr_unseen
+
+#=====================================================================
+# HIGH GROUND, only on maps with marks (map_objects/hill, our own four maps have them). avr_on1 = stands on the high ground, avr_on2 = on
+# the even higher one (then it has both). Nobody on the ground below can shoot at it, unless an enemy of it is up there too or
+# flies (avr_flyer) and is closer than 320: then it isn't avr_unseen any more. The other way round there is no limit.
+#=====================================================================
+[hiddenAction_avrHill1On]
+autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (not self.tags(includes='avr_on1') and not self.tags(includes='avr_flyer') and not self.isOnNeutralTeam() and (self.numberOfUnitsInNeutralTeam(withinRange=280, greaterThan=0, withTag='avr_hill1a') or self.numberOfUnitsInNeutralTeam(withinRange=100, greaterThan=0, withTag='avr_hill1b')))
+autoTriggerCheckRate: every8Frames
+temporarilyAddTags: avr_on1
+
+[hiddenAction_avrHill1Off]
+autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (self.tags(includes='avr_on1') and not (self.numberOfUnitsInNeutralTeam(withinRange=280, greaterThan=0, withTag='avr_hill1a') or self.numberOfUnitsInNeutralTeam(withinRange=100, greaterThan=0, withTag='avr_hill1b')))
+autoTriggerCheckRate: every8Frames
+temporarilyRemoveTags: avr_on1, avr_on2
+
+[hiddenAction_avrHill2On]
+autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (self.tags(includes='avr_on1') and not self.tags(includes='avr_on2') and (self.numberOfUnitsInNeutralTeam(withinRange=280, greaterThan=0, withTag='avr_hill2a') or self.numberOfUnitsInNeutralTeam(withinRange=100, greaterThan=0, withTag='avr_hill2b')))
+autoTriggerCheckRate: every8Frames
+temporarilyAddTags: avr_on2
+
+[hiddenAction_avrHill2Off]
+autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (self.tags(includes='avr_on2') and not (self.numberOfUnitsInNeutralTeam(withinRange=280, greaterThan=0, withTag='avr_hill2a') or self.numberOfUnitsInNeutralTeam(withinRange=100, greaterThan=0, withTag='avr_hill2b')))
+autoTriggerCheckRate: every8Frames
+temporarilyRemoveTags: avr_on2
+
+# small crossed eye above enemies that can't be shot at from below
+[decal_avrUnseen]
+order: 70
+layer: onTop
+image: ROOT:map_objects/hill/unseen.png
+yOffsetAbsolute: 0 - select(self.tags(includes='avr_mech'), 66, select(self.tags(includes='avr_building'), 50, 38))
+alpha: 0.85
+teamColors: false
+alwaysStartDirAtZero: true
+onlyTeam: enemy
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if self.tags(includes='avr_unseen') and self.tags(includes='avr_on1')
+
+#=====================================================================
+# SLOWED (grenades of the Batyr after the research in the Armory, humans/batyr) - an enemy avr_slowPulse was closer than
+# slowRange. Several of them don't add up, the time starts again. The tag avr_slowed says that the speed is set. Everything
+# else that changes the speed loses its tag here and is put on again right away. Not during Afterburn and the jump of the Executor.
+#=====================================================================
+[hiddenAction_avrSlowHit]
+autoTrigger: if memory.avrSlowEnd < (self.timeAlive() + ${slowTime} - 0.35) and not self.tags(includes='avr_noStun') and not self.tags(includes='avr_building') and self.numberOfUnitsInEnemyTeam(withinRange=${slowRange}, greaterThan=0, withTag='avr_slowPulse') and not self.tags(includes='avr_moonDocked') and not self.tags(includes='avr_ufoDowned')
+autoTriggerCheckRate: every4Frames
+setUnitMemory: avrSlowEnd = self.timeAlive() + ${slowTime}
+
+[hiddenAction_avrSlowOn]
+autoTrigger: if memory.avrSlowEnd > self.timeAlive() and not self.tags(includes='avr_slowed') and not self.tags(includes='avr_moon') and not self.tags(includes='avr_stunned') and not self.tags(includes='avr_hasBurn') and not self.tags(includes='avr_jumping')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed=${movement.moveSpeed}*${1 - slowPart}
+temporarilyAddTags: avr_slowed
+temporarilyRemoveTags: avr_hasSpeed, avr_marchOn, avr_generalSpeed
+
+[hiddenAction_avrSlowMoon]
+autoTrigger: if memory.avrSlowEnd > self.timeAlive() and not self.tags(includes='avr_slowed') and self.tags(includes='avr_moon') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed=${movement.moveSpeed}*${1 - slowMoon}
+temporarilyAddTags: avr_slowed
+temporarilyRemoveTags: avr_hasSpeed, avr_marchOn, avr_generalSpeed
+
+[hiddenAction_avrSlowOff]
+autoTrigger: if memory.avrSlowEnd <= self.timeAlive() and self.tags(includes='avr_slowed') and not self.tags(includes='avr_gravOn') and not self.tags(includes='avr_stunned') and not self.tags(includes='avr_hasBurn')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed=${movement.moveSpeed}
+temporarilyRemoveTags: avr_slowed, avr_hasSpeed, avr_marchOn, avr_generalSpeed
+
+# broken ring of dust that turns round its feet
+[decal_avrSlowMark]
+order: 0.35
+layer: beforeBody
+image: ROOT:humans/batyr/slow_mark.png
+frame_width: 86
+frame_height: 62
+frame: int(self.timeAlive() * 9) % 4
+imageScale: select(self.tags(includes='avr_moon'), 1.8, select(self.tags(includes='avr_mech') or self.tags(includes='avr_vehicle'), 0.8, 0.45))
+alpha: min(0.8, max(0, memory.avrSlowEnd - self.timeAlive()) * 1.5)
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if memory.avrSlowEnd > self.timeAlive() and memory.avrSlowEnd > 0
+
+#=====================================================================
+# MELTED ARMOUR (Executor laser) - a unit that gets damage from a projectile with  tags: avr_melt
+# has no armour for meltTime seconds
+#=====================================================================
+[hiddenAction_avrMeltStart]
+autoTriggerOnEvent: tookDamage(withTag="avr_melt")
+# the Gamma Beam of the Despot already took more than that
+requireConditional: if not self.tags(includes='avr_gammaOn')
+setUnitMemory: avrMeltEnd = self.timeAlive() + ${meltTime}
+setUnitStats: armour=0
+temporarilyAddTags: avr_hasArmour
+
+[hiddenAction_avrMeltEnd]
+autoTrigger: if memory.avrMeltEnd > 0 and self.timeAlive() >= memory.avrMeltEnd
+autoTriggerCheckRate: every8Frames
+setUnitMemory: avrMeltEnd = 0
+setUnitStats: armour=${core.armour}
+temporarilyRemoveTags: avr_hasArmour, avr_gammaOn
+
+#=====================================================================
+# STRIKES OF THE DESPOT (aliens/despot): the beam on the ground is an invisible unit with a tag, everybody looks whether an enemy one is near.
+#   EMP Strike avr_empPulse: no shield, stunned for empTime seconds. avrEmpHold comes first in the queue, so a building stops what it makes.
+#   Gamma Beam avr_gammaPulse: gammaArmour less armour for gammaTime seconds, it can go below 0.
+#   Gravity Beam avr_gravPulse: gravPart slower as long as it is inside (the Orbiter only gravMoon).
+#   Abduction Beam avr_lifted: a message to one unit. After liftTime seconds it jumps next to the Despot with the tag avr_abducting and is stunned.
+#=====================================================================
+[core]
+@global empRange: 200
+@global empTime: 5
+@global gammaRange: 150
+@global gammaTime: 10
+@global gammaArmour: 10
+@global gravRange: 150
+@global gravPart: 0.5
+@global gravMoon: 0.25
+@global liftTime: 1.1
+@memory avrGammaEnd: float
+@memory avrGravEnd: float
+@memory avrLiftTo: unit
+
+[hiddenAction_avrEmpHit]
+autoTrigger: if memory.avrStunEnd < (self.timeAlive() + ${empTime - 1}) and not self.tags(includes='avr_noStun') and not self.tags(includes='avr_moonDocked') and not self.tags(includes='avr_ufoDowned') and not self.tags(includes='avr_forceField') and self.numberOfUnitsInEnemyTeam(withinRange=${empRange}, greaterThan=0, withTag='avr_empPulse')
+autoTriggerCheckRate: every4Frames
+setUnitMemory: avrStunEnd = self.timeAlive() + ${empTime}
+setResourcesWithLogic: shield = 0
+setUnitStats: moveSpeed=0, maxTurnSpeed=0, maxAttackRange=1, shootDamageMultiplier=0
+temporarilyAddTags: avr_stunned
+temporarilyRemoveTags: avr_hasShields
+alsoQueueAction: avrEmpHold
+
+[hiddenAction_avrEmpHold]
+buildSpeed: ${empTime}s
+highPriorityQueue: true
+allowMultipleInQueue: false
+canPlayerCancel: false
+whenBuilding_cannotMove: true
+
+[hiddenAction_avrGammaHit]
+autoTrigger: if memory.avrGammaEnd < (self.timeAlive() + ${gammaTime - 2}) and not self.tags(includes='avr_noStun') and not self.tags(includes='avr_moonDocked') and not self.tags(includes='avr_ufoDowned') and not self.tags(includes='avr_forceField') and self.numberOfUnitsInEnemyTeam(withinRange=${gammaRange}, greaterThan=0, withTag='avr_gammaPulse')
+autoTriggerCheckRate: every4Frames
+setUnitMemory: avrGammaEnd = self.timeAlive() + ${gammaTime}
+
+[hiddenAction_avrGammaOn]
+autoTrigger: if memory.avrGammaEnd > self.timeAlive() and not self.tags(includes='avr_gammaOn')
+autoTriggerCheckRate: every4Frames
+setUnitStats: armour=0 - ${gammaArmour - core.armour}
+temporarilyAddTags: avr_gammaOn, avr_hasArmour
+
+[hiddenAction_avrGammaOff]
+autoTrigger: if memory.avrGammaEnd <= self.timeAlive() and self.tags(includes='avr_gammaOn')
+autoTriggerCheckRate: every8Frames
+setUnitStats: armour=${core.armour}
+temporarilyRemoveTags: avr_gammaOn, avr_hasArmour
+
+# small cracked shield over it
+[decal_avrGammaMark]
+order: 71
+layer: onTop
+image: ROOT:aliens/despot/soft.png
+imageScale: 0.8
+yOffsetAbsolute: 0 - select(self.tags(includes='avr_watcher'), 170, select(self.tags(includes='avr_mech'), 64, select(self.tags(includes='avr_building'), 52, 40)))
+alpha: min(0.95, max(0, memory.avrGammaEnd - self.timeAlive()))
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if memory.avrGammaEnd > 0 and memory.avrGammaEnd > self.timeAlive()
+
+[hiddenAction_avrGravHit]
+autoTrigger: if memory.avrGravEnd < (self.timeAlive() + 0.4) and not self.tags(includes='avr_noStun') and not self.tags(includes='avr_moonDocked') and not self.tags(includes='avr_ufoDowned') and not self.tags(includes='avr_forceField') and not self.tags(includes='avr_building') and self.numberOfUnitsInEnemyTeam(withinRange=${gravRange}, greaterThan=0, withTag='avr_gravPulse')
+autoTriggerCheckRate: every4Frames
+setUnitMemory: avrGravEnd = self.timeAlive() + 0.9
+
+[hiddenAction_avrGravOn]
+autoTrigger: if memory.avrGravEnd > self.timeAlive() and not self.tags(includes='avr_gravOn') and not self.tags(includes='avr_moon') and not self.tags(includes='avr_stunned') and not self.tags(includes='avr_hasBurn') and not self.tags(includes='avr_jumping')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed=${movement.moveSpeed}*${1 - gravPart}
+temporarilyAddTags: avr_slowed, avr_gravOn
+temporarilyRemoveTags: avr_hasSpeed, avr_marchOn, avr_generalSpeed
+
+[hiddenAction_avrGravMoon]
+autoTrigger: if memory.avrGravEnd > self.timeAlive() and not self.tags(includes='avr_gravOn') and self.tags(includes='avr_moon') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed=${movement.moveSpeed}*${1 - gravMoon}
+temporarilyAddTags: avr_slowed, avr_gravOn
+temporarilyRemoveTags: avr_hasSpeed, avr_marchOn, avr_generalSpeed
+
+[hiddenAction_avrGravOff]
+autoTrigger: if memory.avrGravEnd <= self.timeAlive() and self.tags(includes='avr_gravOn') and not self.tags(includes='avr_stunned') and not self.tags(includes='avr_hasBurn')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed=${movement.moveSpeed}
+temporarilyRemoveTags: avr_slowed, avr_gravOn, avr_hasSpeed, avr_marchOn, avr_generalSpeed
+
+[hiddenAction_avrLifted]
+autoTriggerOnEvent: newMessage(withTag='avr_lifted')
+requireConditional: if not self.hasParent() and not self.tags(includes='abdNoPick') and not self.tags(includes='avr_noStun')
+setUnitMemory: avrLiftTo = self.nearestUnit(withinRange=600, withTag='avr_abducting', relation='enemy')
+setUnitStats: maxAttackRange=1, shootDamageMultiplier=0
+alsoQueueAction: avrLiftGo
+
+[hiddenAction_avrLiftGo]
+buildSpeed: ${liftTime}s
+highPriorityQueue: true
+whenBuilding_cannotMove: true
+alsoTriggerAction: avrLiftJump, avrStunApply
+
+[hiddenAction_avrLiftJump]
+buildSpeed: 0s
+requireConditional: if memory.avrLiftTo != nullUnit and memory.avrLiftTo.hp > 0
+clearAllWaypoints: true
+teleportTo: createMarker(memory.avrLiftTo.x + ((self.x - memory.avrLiftTo.x) * (42 / max(42, distanceBetween(self, memory.avrLiftTo)))), memory.avrLiftTo.y + ((self.y - memory.avrLiftTo.y) * (42 / max(42, distanceBetween(self, memory.avrLiftTo)))), 0)
+setHeight: 0
+alsoQueueAction: avrLiftArrive, avrLiftFix
+
+[hiddenAction_avrLiftArrive]
+buildSpeed: 0s
+highPriorityQueue: true
+spawnEffects: CUSTOM:avrRecallColumn, CUSTOM:avrRecallFlash
+
+# would stand in water or on a cliff: right where the Despot is
+[hiddenAction_avrLiftFix]
+requireConditional: if memory.avrLiftTo != nullUnit and not self.isOverPassableTile(Type='LAND')
+buildSpeed: 0s
+highPriorityQueue: true
+teleportTo: memory.avrLiftTo
+
+#=====================================================================
+# RECALL of the Orbiter (hive_moon.ini, recall_point.ini) - every unit with the tag avr_mech or
+# avr_abductor that is close enough to an own avr_recallNow warps below the Orbiter. The group
+# keeps its shape, half as wide. A new kind of unit only comes along if its tag is added here.
+#=====================================================================
+[hiddenAction_avrRecall]
+autoTrigger: if (self.tags(includes='avr_mech') or self.tags(includes='avr_abductor')) and not self.tags(includes='avr_jumping') and memory.avrRecallEnd <= self.timeAlive() and not self.hasParent() and self.numberOfUnitsInTeam(withinRange=${recallRange}, greaterThan=0, withTag='avr_recallNow') and self.hasUnitInTeam(withTag='avr_moonAir')
+autoTriggerCheckRate: every4Frames
+buildSpeed: 0s
+setUnitMemory: avrRecallEnd = self.timeAlive() + 3
+spawnEffects: CUSTOM:avrRecallColumn, CUSTOM:avrRecallFlash
+alsoTriggerAction: avrRecallGo
+
+[hiddenAction_avrRecallGo]
+buildSpeed: 0s
+clearAllWaypoints: true
+teleportTo: createMarker(self.globalSearchForFirstUnit(withTag='avr_moonAir', relation='own').x + (self.x - self.globalSearchForFirstUnit(withTag='avr_recallPoint', relation='own').x) * 0.5, self.globalSearchForFirstUnit(withTag='avr_moonAir', relation='own').y + (self.y - self.globalSearchForFirstUnit(withTag='avr_recallPoint', relation='own').y) * 0.5, 0)
+setHeight: select(self.tags(includes='avr_abductor'), 48, 0)
+alsoQueueAction: avrRecallArrive, avrRecallFix
+
+[hiddenAction_avrRecallArrive]
+buildSpeed: 0s
+highPriorityQueue: true
+spawnEffects: CUSTOM:avrRecallColumn, CUSTOM:avrRecallFlash
+
+# would stand in water or on a cliff: right below the Orbiter instead, that is always over land
+[hiddenAction_avrRecallFix]
+requireConditional: if not self.tags(includes='avr_abductor') and not self.isOverPassableTile(Type='LAND')
+buildSpeed: 0s
+highPriorityQueue: true
+teleportTo: createMarker(self.globalSearchForFirstUnit(withTag='avr_moonAir', relation='own').x, self.globalSearchForFirstUnit(withTag='avr_moonAir', relation='own').y, 0)
+
+[effect_avrRecallColumn]
+image: ROOT:aliens/abductor/abductor_column.png
+life: 45
+attachedToUnit: false
+fadeOut: true
+color: #FFFFFF
+teamColorRatio: 0.85
+scaleFrom: 1
+scaleTo: 1
+alpha: 1
+yOffsetAbsolute: -44
+drawUnderUnits: false
+
+[effect_avrRecallFlash]
+image: SHARED:light_50.png
+life: 30
+attachedToUnit: false
+fadeOut: true
+color: #FFFFFF
+teamColorRatio: 0.7
+scaleFrom: 2.4
+scaleTo: 0.4
+alpha: 1
+drawUnderUnits: false
+
+#=====================================================================
+# UPGRADES from The Beacon, for every unit of this mod
+#
+# The Beacon gives the team a tag (avr_up...). Every unit that doesn't have the
+# upgrade yet takes it and remembers it with its own tag (avr_has...). New units and
+# units that turn into something else (Orbiter) get it the same way.
+#
+# EASY TO TUNE: upShields, upDamage ... in [core] further up (0.25 = 25% more). The texts are in
+# aliens/beacon/beacon.ini.
+#=====================================================================
+[movement]
+moveSpeed: 0
+
+[hiddenAction_avrUpShields]
+autoTrigger: if self.globalTeamTags(includes='avr_upShields') and not self.tags(includes='avr_hasShields') and not self.tags(includes='avr_site') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every8Frames
+setUnitStats: maxShield+=${core.maxShield}*${upShields}
+temporarilyAddTags: avr_hasShields
+alsoTriggerAction: avrShieldBack
+
+# after a stun: the part of the shield above its normal maximum isn't lost
+[hiddenAction_avrShieldBack]
+buildSpeed: 0s
+setResourcesWithLogic: shield = max(self.shield, memory.avrKeepShield)
+alsoTriggerAction: avrShieldForget
+
+[hiddenAction_avrShieldForget]
+buildSpeed: 0s
+setUnitMemory: avrKeepShield = 0
+
+[hiddenAction_avrUpDamage]
+autoTrigger: if self.globalTeamTags(includes='avr_upDamage') and not self.tags(includes='avr_hasDamage') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every8Frames
+setUnitStats: shootDamageMultiplier+=${upDamage}
+temporarilyAddTags: avr_hasDamage
+
+[hiddenAction_avrUpArmour]
+autoTrigger: if self.globalTeamTags(includes='avr_upArmour') and not self.tags(includes='avr_hasArmour') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every8Frames
+setUnitStats: armour+=${upArmour}
+temporarilyAddTags: avr_hasArmour
+
+[hiddenAction_avrUpSpeed]
+autoTrigger: if self.globalTeamTags(includes='avr_upSpeed') and not self.tags(includes='avr_hasSpeed') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every8Frames
+setUnitStats: moveSpeed+=${movement.moveSpeed}*${upSpeed}
+temporarilyAddTags: avr_hasSpeed
+
+#=====================================================================
+# SHIELD FROM THE HIVE MOON - it gives its own shield to one unit at a time (hive_moon.ini)
+#
+# A unit whose shield isn't full has the tag avr_lowShield, that is what the Orbiter looks for.
+# Every message avr_charge is one packet of shield (the Orbiter has paid for it).
+# EASY TO TUNE: moonShieldStep in [core]
+#=====================================================================
+[hiddenAction_avrShieldLow]
+autoTrigger: if not self.tags(includes='avr_lowShield') and not self.tags(includes='avr_moon') and self.shield < 0.97 * ${core.maxShield} * select(self.tags(includes='avr_hasShields'), ${1 + upShields}, 1)
+autoTriggerCheckRate: every8Frames
+temporarilyAddTags: avr_lowShield
+
+[hiddenAction_avrShieldFull]
+autoTrigger: if self.tags(includes='avr_lowShield') and self.shield >= ${core.maxShield} * select(self.tags(includes='avr_hasShields'), ${1 + upShields}, 1) - 0.5
+autoTriggerCheckRate: every8Frames
+temporarilyRemoveTags: avr_lowShield
+
+[hiddenAction_avrChargeMessage]
+autoTriggerOnEvent: newMessage(withTag='avr_charge')
+setResourcesWithLogic: shield = max(self.shield, min(${core.maxShield} * select(self.tags(includes='avr_hasShields'), ${1 + upShields}, 1), self.shield + ${moonShieldStep}))
+alsoTriggerAction: avrChargeFull
+
+# full: the Orbiter stops at once, so no packet is wasted
+[hiddenAction_avrChargeFull]
+buildSpeed: 0s
+requireConditional: if self.shield >= ${core.maxShield} * select(self.tags(includes='avr_hasShields'), ${1 + upShields}, 1) - 0.5
+temporarilyRemoveTags: avr_lowShield
+
+#=====================================================================
+# HV SOURCE (aliens/hv_source) - it recharges the shield and the energy of one unit that the player clicks
+#
+# A unit that needs something has the tag avr_hvWant, that is what the HV Source looks for. avr_lowEnergy comes
+# from gendarme.ini and executor.ini, only they have energy (for the recon drone and the artillery it is their time).
+# Every message avr_hvCharge is one packet. EASY TO TUNE: hvShieldStep, hvEnergyStep in [core]
+#=====================================================================
+[hiddenAction_avrHvWant]
+autoTrigger: if not self.tags(includes='avr_hvWant') and not self.tags(includes='avr_site') and not self.tags(includes='avr_hvSource') and not self.tags(includes='avr_ufoDowned') and not self.tags(includes='avr_moonDocked') and (self.tags(includes='avr_lowEnergy') or self.shield < 0.97 * ${core.maxShield} * select(self.tags(includes='avr_hasShields'), ${1 + upShields}, 1))
+autoTriggerCheckRate: every8Frames
+temporarilyAddTags: avr_hvWant
+
+[hiddenAction_avrHvDone]
+autoTrigger: if self.tags(includes='avr_hvWant') and ((not self.tags(includes='avr_lowEnergy') and self.shield >= ${core.maxShield} * select(self.tags(includes='avr_hasShields'), ${1 + upShields}, 1) - 0.5) or self.tags(includes='avr_ufoDowned') or self.tags(includes='avr_moonDocked'))
+autoTriggerCheckRate: every8Frames
+temporarilyRemoveTags: avr_hvWant
+
+[hiddenAction_avrHvMessage]
+autoTriggerOnEvent: newMessage(withTag='avr_hvCharge')
+setResourcesWithLogic: shield = max(self.shield, min(${core.maxShield} * select(self.tags(includes='avr_hasShields'), ${1 + upShields}, 1), self.shield + ${hvShieldStep}))
+spawnEffects: CUSTOM:avrHvSpark*2, CUSTOM:avrHvGlow
+alsoTriggerAction: avrHvFull
+
+# full: the HV Source stops at once
+[hiddenAction_avrHvFull]
+buildSpeed: 0s
+requireConditional: if not self.tags(includes='avr_lowEnergy') and self.shield >= ${core.maxShield} * select(self.tags(includes='avr_hasShields'), ${1 + upShields}, 1) - 0.5
+temporarilyRemoveTags: avr_hvWant, avr_lowShield
+
+[effect_avrHvSpark]
+image: SHARED:spark.png
+life: 26
+lifeRandom: 8
+attachedToUnit: false
+fadeOut: true
+color: #FFE070
+scaleFrom: 1.1
+scaleTo: 0.3
+alpha: 1
+drawUnderUnits: false
+physics: true
+hOffset: 16
+xOffsetRelativeRandom: 12
+yOffsetRelativeRandom: 12
+xSpeedRelativeRandom: 1.6
+ySpeedRelativeRandom: 1.6
+hSpeed: 1.2
+priority: verylow
+
+[effect_avrHvGlow]
+image: SHARED:light_50.png
+life: 14
+attachedToUnit: true
+fadeOut: true
+color: #FFD040
+scaleFrom: 1.1
+scaleTo: 2
+alpha: 0.45
+hOffset: 16
+drawUnderUnits: false
+priority: low
+
+#=====================================================================
+# DAMAGED BUILDINGS AND VEHICLES OF THE HUMANS have the tag avr_broken. The Field Engineer looks for it
+# to know when he has to weld (humans/engineer/engineer.ini)
+#=====================================================================
+[hiddenAction_avrBroken]
+autoTrigger: if self.tags(includes='avr_human') and not self.tags(includes='avr_broken') and not self.tags(includes='avr_infantry') and self.hp < 0.99 * self.maxHp
+autoTriggerCheckRate: every8Frames
+temporarilyAddTags: avr_broken
+
+[hiddenAction_avrFixed]
+autoTrigger: if self.tags(includes='avr_broken') and self.hp >= 0.99 * self.maxHp
+autoTriggerCheckRate: every8Frames
+temporarilyRemoveTags: avr_broken

@@ -1,0 +1,163 @@
+# =====================================================================
+#  A CAPSULE THAT LANDS NEXT TO THE DESPOT (Walking Orbital Pad) - spawned by the Orbital Pad when an order is ready
+#  Time line like on the pad: 1.0s it hits the ground, 1.4s it opens, 2.1s the unit walks out, 4.8s - 5.6s it dissolves.
+#  The tag avr_q0: the unit already takes supply while it falls. If the place is in water or on a cliff it tries the other sides of him.
+# =====================================================================
+
+[core]
+class: CustomUnitMetadata
+@global dropUnit: NONE
+price: 0
+maxHp: 100
+mass: 1
+radius: 2
+isBio: false
+tags: avr_q0, avr_strike, avr_noStun, abdNoPick, avr_shortSight
+showInEditor: false
+isUnselectable: true
+canNotBeGivenOrdersByPlayer: true
+canNotBeDirectlyAttacked: true
+canNotBeDamaged: true
+disableAllUnitCollisions: true
+ignoreInUnitCapCalculation: true
+showOnMinimap: false
+explodeOnDeath: false
+hideScorchMark: true
+fogOfWarSightRange: 8
+autoTriggerCooldownTime: 0.1s
+@memory lord: unit
+@memory tries: float
+@memory hit: float
+@memory out: float
+
+[hiddenAction_begin]
+autoTriggerOnEvent: created
+setUnitMemory: lord = self.globalSearchForFirstUnit(withTag='avr_despot', relation='own')
+spawnUnits: avr_fallingPod
+
+[hiddenAction_otherSide]
+autoTrigger: if self.timeAlive() < 0.7 and memory.tries < 4 and memory.lord != nullUnit and not self.isOverPassableTile(Type='LAND')
+autoTriggerCheckRate: everyFrame
+setUnitMemory: tries = memory.tries + 1
+teleportTo: createMarker(memory.lord.x + select(memory.tries < 1, 0 - 64, 0), memory.lord.y + select(memory.tries == 1, 60, select(memory.tries == 2, 0 - 60, 0)), 0)
+
+[hiddenAction_impact]
+autoTrigger: if memory.hit <= 0 and self.timeAlive() >= 1
+autoTriggerCheckRate: every4Frames
+setUnitMemory: hit = 1
+spawnEffects: shockwave, CUSTOM:dropFlash, CUSTOM:dropRing, CUSTOM:dropDustBig*6
+playSoundAtUnit: missile_hit
+
+[hiddenAction_walksOut]
+autoTrigger: if memory.out <= 0 and self.timeAlive() >= 2.1
+autoTriggerCheckRate: every4Frames
+setUnitMemory: out = 1
+temporarilyRemoveTags: avr_q0
+spawnUnits: ${dropUnit}(offsetY=8)
+
+[hiddenAction_over]
+autoTrigger: if self.timeAlive() >= 5.7
+deleteSelf: true
+
+[graphics]
+image: ROOT:aliens/despot/blank.png
+image_wreak: NONE
+image_shadow: NONE
+drawLayer: bottom
+
+[attack]
+canAttack: false
+canAttackFlyingUnits: false
+canAttackLandUnits: false
+canAttackUnderwaterUnits: false
+
+[movement]
+movementType: AIR
+moveSpeed: 0
+targetHeight: 0
+
+[decal_podTarget]
+hOffset: 0
+order: 1.0004
+image: ROOT:aliens/shared/target_ring_t.png
+imageScale: max(0.5, 1.2 - self.timeAlive() * 0.7)
+alwaysStartDirAtZero: true
+teamColors: true
+isVisible: if self.timeAlive() < 1
+
+[decal_podLanded]
+order: 3
+image: ROOT:aliens/shared/pics/pod.png
+xOffsetAbsolute: 0
+imageScale: 0.5
+frame_width: 256
+frame_height: 292
+frame: max(0, min(6, int((self.timeAlive() - 1.4) * 12)))
+yOffsetAbsolute: -14
+alwaysStartDirAtZero: true
+teamColors: false
+alpha: max(0, min(1, (5.6 - self.timeAlive()) * 1.25))
+isVisible: if self.timeAlive() >= 1 and self.timeAlive() < 5.6
+
+[decal_podLandedTeam]
+order: 3.1
+image: ROOT:aliens/shared/pics/pod_t.png
+xOffsetAbsolute: 0
+frame_width: 98
+frame_height: 112
+frame: max(0, min(6, int((self.timeAlive() - 1.4) * 12)))
+yOffsetAbsolute: -12
+alwaysStartDirAtZero: true
+teamColors: true
+alpha: max(0, min(1, (5.6 - self.timeAlive()) * 1.25))
+isVisible: if self.timeAlive() >= 1 and self.timeAlive() < 5.6
+
+[effect_dropFlash]
+image: SHARED:light_50.png
+life: 30
+attachedToUnit: false
+fadeOut: true
+color: #FFD090
+scaleFrom: 5
+scaleTo: 1.5
+alpha: 1
+drawUnderUnits: false
+
+[effect_dropRing]
+image: SHARED:glow_sharp.png
+life: 40
+attachedToUnit: false
+fadeOut: true
+color: #D8C8B0
+scaleFrom: 0.5
+scaleTo: 4.5
+alpha: 0.9
+drawUnderUnits: true
+
+[effect_dropDust]
+image: ROOT:aliens/shared/dust.png
+life: 90
+attachedToUnit: false
+fadeOut: true
+fadeInTime: 4
+scaleFrom: 0.5
+scaleTo: 1.9
+alpha: 0.75
+atmospheric: true
+dirOffsetRandom: 180
+xOffsetRelativeRandom: 34
+yOffsetRelativeRandom: 26
+xSpeedAbsoluteRandom: 1.6
+ySpeedAbsoluteRandom: 1.1
+hSpeed: 0.15
+drawUnderUnits: false
+
+[effect_dropDustBig]
+@copyFromSection: effect_dropDust
+life: 120
+scaleFrom: 0.9
+scaleTo: 3.2
+xOffsetRelativeRandom: 62
+yOffsetRelativeRandom: 48
+xSpeedAbsoluteRandom: 2.4
+ySpeedAbsoluteRandom: 1.7

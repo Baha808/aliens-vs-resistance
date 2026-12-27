@@ -1,0 +1,332 @@
+# =====================================================================
+#  ORBITAL CONSTRUCTION SITE - shared by every alien building
+#
+#  How it works:
+#   0.0s  placed: a hologram marks the spot
+#   0.5s  a cargo pod falls from orbit with fire around it, lands at 1.5s
+#   1.9s  the pod opens, the packed building is inside
+#   then  the Hive Moon sends a drone, which puts the building together
+#         (the pod fades away halfway through)
+#   end   the site turns into the real building
+#
+#  New building? Copy orbital_pad/orbital_pad_drop.ini and change its name,
+#  price, pictures and these values in [core]:
+#    @global siteFinal:  name of the finished building
+#    @global siteTime:   seconds the drone works on it
+#    @global siteHpStart / siteHpTick:  HP after landing / HP added every 0.5s
+#    maxHp and maxShield: the same as the finished building. The shield grows from 0 while the drone works
+#    @global sitePod...:  which pod it comes in (big one or small one)
+#    @global siteRing / siteFire / siteDust:  size of the effects
+#
+#  Flags: 5 = drone called, 6 = drone is building, 7 = landed
+# =====================================================================
+
+[core]
+@global siteFinal: NONE
+@global siteTime: 20
+@global siteHpStart: 80
+@global siteHpTick: 18
+# size of the target ring and of the fire
+@global siteRing: 1.65
+@global siteFire: 1.5
+@global siteDust: dropDustBig
+# the big cargo pod: picture, size of one frame, how far it's moved down
+@global sitePod: pod_cargo
+@global sitePodSize: 1
+@global sitePodY: 0
+@memory dropStart: float
+
+class: CustomUnitMetadata
+techLevel: 1
+# finished instantly when placed, the Hive Moon doesn't stay to build it
+buildSpeed: 0s
+selfBuildRate: 1
+isBuilding: true
+isBio: false
+isUnrepairableUnit: true
+fogOfWarSightRange: 6
+numBitsOnDeath: 0
+hideScorchMark: true
+effectOnDeath: CUSTOM:siteFizzle
+explodeTypeOnDeath: buildingNoShockwaveOrSmoke
+autoTriggerCooldownTime: 0.5s
+
+[attack]
+canAttack: false
+canAttackFlyingUnits: false
+canAttackLandUnits: false
+canAttackUnderwaterUnits: false
+maxAttackRange: 0
+
+[movement]
+movementType: NONE
+moveSpeed: 0
+moveAccelerationSpeed: 0.01
+moveDecelerationSpeed: 0.01
+maxTurnSpeed: 0
+turnAcceleration: 0.1
+
+#---------------------- 1. falling
+[hiddenAction_placed]
+autoTriggerOnEvent: completeAndActive
+setUnitMemory: dropStart = self.timeAlive() + 0.01
+setResourcesWithLogic: hp = ${siteHpStart}, shield = 0
+playSoundToPlayer: click_add
+
+# target ring closes in on the spot
+[decal_dropTarget]
+hOffset: 0
+order: 1.0004
+layer: beforeBody
+image: ROOT:aliens/shared/target_ring_t.png
+imageScale: ${siteRing} * max(0.75, 1.6 - (self.timeAlive() - memory.dropStart) * 0.6)
+alwaysStartDirAtZero: true
+teamColors: true
+isVisible: if memory.dropStart > 0 and (self.timeAlive() - memory.dropStart) < 1.5
+
+[decal_dropFire]
+teamColors: false
+order: 50
+layer: onTop
+image: ROOT:aliens/shared/drop_fire.png
+imageScale: ${siteFire}
+yOffsetAbsolute: ${sitePodY} + min(0, ((self.timeAlive() - memory.dropStart) - 1.5) * 900)
+alwaysStartDirAtZero: true
+isVisible: if memory.dropStart > 0 and (self.timeAlive() - memory.dropStart) > 0.5 and (self.timeAlive() - memory.dropStart) < 1.5
+
+[decal_dropPod]
+order: 51
+layer: onTop
+image: ROOT:aliens/shared/pics/${sitePod}.png
+imageScale: 0.5 * ${sitePodSize}
+xOffsetAbsolute: 0 + 0 * ${sitePodSize}
+frame_width: 256
+frame_height: 292
+teamColors: false
+alwaysStartDirAtZero: true
+frame: 0
+yOffsetAbsolute: ${sitePodY} + min(0, ((self.timeAlive() - memory.dropStart) - 1.5) * 900) - 14 * ${sitePodSize}
+isVisible: if memory.dropStart > 0 and (self.timeAlive() - memory.dropStart) > 0.5 and (self.timeAlive() - memory.dropStart) < 1.5
+
+# on the ground: 7 pictures from closed to open
+
+[decal_dropPodTeam]
+order: 51.1
+layer: onTop
+image: ROOT:aliens/shared/pics/${sitePod}_t.png
+imageScale: 1 * ${sitePodSize}
+xOffsetAbsolute: 0 + 0 * ${sitePodSize}
+frame_width: 98
+frame_height: 112
+teamColors: true
+alwaysStartDirAtZero: true
+frame: 0
+yOffsetAbsolute: ${sitePodY} + min(0, ((self.timeAlive() - memory.dropStart) - 1.5) * 900) - 12 * ${sitePodSize}
+isVisible: if memory.dropStart > 0 and (self.timeAlive() - memory.dropStart) > 0.5 and (self.timeAlive() - memory.dropStart) < 1.5
+
+# on the ground: 7 pictures from closed to open
+
+[decal_landedPod]
+order: 3
+image: ROOT:aliens/shared/pics/${sitePod}.png
+imageScale: 0.5 * ${sitePodSize}
+xOffsetAbsolute: 0 + 0 * ${sitePodSize}
+frame_width: 256
+frame_height: 292
+teamColors: false
+alwaysStartDirAtZero: true
+frame: max(0, min(6, int(((self.timeAlive() - memory.dropStart) - 1.9) * 12)))
+yOffsetAbsolute: ${sitePodY} - 14 * ${sitePodSize}
+isVisible: if memory.dropStart > 0 and (self.timeAlive() - memory.dropStart) >= 1.5 and not self.hasFlag(id=6)
+
+# while the drone works: fades away between 50% and 70% of the work
+
+[decal_landedPodTeam]
+order: 3.1
+image: ROOT:aliens/shared/pics/${sitePod}_t.png
+imageScale: 1 * ${sitePodSize}
+xOffsetAbsolute: 0 + 0 * ${sitePodSize}
+frame_width: 98
+frame_height: 112
+teamColors: true
+alwaysStartDirAtZero: true
+frame: max(0, min(6, int(((self.timeAlive() - memory.dropStart) - 1.9) * 12)))
+yOffsetAbsolute: ${sitePodY} - 12 * ${sitePodSize}
+isVisible: if memory.dropStart > 0 and (self.timeAlive() - memory.dropStart) >= 1.5 and not self.hasFlag(id=6)
+
+# while the drone works: fades away between 50% and 70% of the work
+
+[decal_emptyPod]
+order: 3
+image: ROOT:aliens/shared/pics/${sitePod}.png
+imageScale: 0.5 * ${sitePodSize}
+xOffsetAbsolute: 0 + 0 * ${sitePodSize}
+frame_width: 256
+frame_height: 292
+teamColors: false
+alwaysStartDirAtZero: true
+frame: 6
+yOffsetAbsolute: ${sitePodY} - 14 * ${sitePodSize}
+alpha: max(0, min(1, (0.7 - self.customTimer() / ${siteTime}) * 5))
+isVisible: if self.hasFlag(id=6) and self.customTimer() < ${siteTime} * 0.7
+
+#---------------------- 2. impact
+
+[decal_emptyPodTeam]
+order: 3.1
+image: ROOT:aliens/shared/pics/${sitePod}_t.png
+imageScale: 1 * ${sitePodSize}
+xOffsetAbsolute: 0 + 0 * ${sitePodSize}
+frame_width: 98
+frame_height: 112
+teamColors: true
+alwaysStartDirAtZero: true
+frame: 6
+yOffsetAbsolute: ${sitePodY} - 12 * ${sitePodSize}
+alpha: max(0, min(1, (0.7 - self.customTimer() / ${siteTime}) * 5))
+isVisible: if self.hasFlag(id=6) and self.customTimer() < ${siteTime} * 0.7
+
+#---------------------- 2. impact
+
+[hiddenAction_landed]
+autoTrigger: if memory.dropStart > 0 and not self.hasFlag(id=7) and (self.timeAlive() - memory.dropStart) >= 1.5
+autoTriggerCheckRate: every4Frames
+addResources: setFlag=7
+spawnEffects: shockwave, CUSTOM:dropFlash, CUSTOM:dropRing, CUSTOM:${siteDust}*14
+playSoundAtUnit: missile_hit
+
+#---------------------- 3. the drone
+# The drone is spawned on the site itself (so it knows which site is its job),
+# then it goes into the Hive Moon and flies back out. See aliens/drone/drone.ini.
+[hiddenAction_callDrone]
+autoTrigger: if self.hasFlag(id=7) and not self.hasFlag(id=5) and self.hasUnitInTeam(withTag='avr_ufo') and self.numberOfUnitsInTeam(withTag='avr_drone') < 5
+addResources: setFlag=5
+resetCustomTimer: true
+spawnUnits: avr_drone
+
+# safety net: no drone has turned up 40s after calling one -> call again
+[hiddenAction_recallDrone]
+autoTrigger: if self.hasFlag(id=5) and not self.hasFlag(id=6) and self.customTimer() > 40
+addResources: unsetFlag=5
+
+[hiddenAction_waitingGlow]
+autoTrigger: if self.hasFlag(id=7) and not self.hasFlag(id=6)
+spawnEffects: CUSTOM:beaconGlow
+
+[hiddenAction_droneArrived]
+autoTriggerOnEvent: newMessage(withTag='avr_droneArrived')
+requireConditional: if not self.hasFlag(id=6)
+addResources: setFlag=6
+resetCustomTimer: true
+
+[hiddenAction_building]
+autoTrigger: if self.hasFlag(id=6) and self.customTimer() < ${siteTime}
+setResourcesWithLogic: hp = min(${core.maxHp}, self.hp + ${siteHpTick}), shield = min(${core.maxShield}, self.shield + (${core.maxShield} / (${siteTime} * 2)))
+spawnEffects: CUSTOM:buildSparkle
+
+#---------------------- 4. done
+[hiddenAction_finish]
+autoTrigger: if self.hasFlag(id=6) and self.customTimer() >= ${siteTime}
+addResources: unsetFlag=5-7
+spawnEffects: CUSTOM:powerUp
+playSoundAtUnit: click_add
+convertTo: ${siteFinal}
+
+[effect_beaconGlow]
+image: SHARED:light_50.png
+life: 30
+attachedToUnit: true
+fadeOut: true
+fadeInTime: 10
+color: #FFFFFF
+teamColorRatio: 0.9
+scaleFrom: 0.8
+scaleTo: 1.3
+alpha: 0.4
+drawUnderUnits: false
+
+[effect_buildSparkle]
+image: SHARED:spark.png
+life: 25
+attachedToUnit: false
+physics: true
+xSpeedRelativeRandom: 1.2
+ySpeedRelativeRandom: 1.2
+hSpeed: 1
+color: #FFFFFF
+teamColorRatio: 0.5
+priority: verylow
+
+[effect_powerUp]
+image: SHARED:light_50.png
+life: 45
+attachedToUnit: false
+fadeOut: true
+color: #FFFFFF
+teamColorRatio: 0.9
+scaleFrom: 1
+scaleTo: 4
+alpha: 1
+drawUnderUnits: false
+
+[effect_siteFizzle]
+image: SHARED:light_50.png
+life: 30
+attachedToUnit: false
+fadeOut: true
+color: #FFFFFF
+teamColorRatio: 0.9
+scaleFrom: 1.5
+scaleTo: 0.2
+alpha: 1
+
+#---------------------- landing effects
+[effect_dropFlash]
+image: SHARED:light_50.png
+life: 30
+attachedToUnit: false
+fadeOut: true
+color: #FFD090
+scaleFrom: 5
+scaleTo: 1.5
+alpha: 1
+drawUnderUnits: false
+
+[effect_dropRing]
+image: SHARED:glow_sharp.png
+life: 40
+attachedToUnit: false
+fadeOut: true
+color: #D8C8B0
+scaleFrom: 0.5
+scaleTo: 4.5
+alpha: 0.9
+drawUnderUnits: true
+
+[effect_dropDust]
+image: ROOT:aliens/shared/dust.png
+life: 90
+attachedToUnit: false
+fadeOut: true
+fadeInTime: 4
+scaleFrom: 0.5
+scaleTo: 1.9
+alpha: 0.75
+atmospheric: true
+dirOffsetRandom: 180
+xOffsetRelativeRandom: 34
+yOffsetRelativeRandom: 26
+xSpeedAbsoluteRandom: 1.6
+ySpeedAbsoluteRandom: 1.1
+hSpeed: 0.15
+drawUnderUnits: false
+
+[effect_dropDustBig]
+@copyFromSection: effect_dropDust
+life: 120
+scaleFrom: 0.9
+scaleTo: 3.2
+xOffsetRelativeRandom: 62
+yOffsetRelativeRandom: 48
+xSpeedAbsoluteRandom: 2.4
+ySpeedAbsoluteRandom: 1.7

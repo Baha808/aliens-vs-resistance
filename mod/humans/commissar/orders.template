@@ -1,0 +1,203 @@
+# =====================================================================
+#  THE ORDERS OF A COMMANDER - for everybody on foot
+#
+#  copyFrom of the Sarbaz, the Sarbaz with a drone or slingshot, the Field Engineer, the Commissar and the General. They all need
+#  the tag avr_infantry too.
+#
+#  A commander who gives an order has a tag for half a second: avr_orderMarch or avr_orderStand, a General
+#  avr_orderMarchBig or avr_orderStandBig because he reaches further. Everybody of his own side who is close
+#  enough follows it:
+#    Forced March: marchEnd = until when. Costs him marchHurt health, whoever has less stays as he is (it never kills)
+#    Last Stand:   standEnd = until when
+#  Two commanders don't add up. The tags avr_marchOn and avr_standOn say that the speed and the armour are
+#  set. Whatever sets them back (a stun, another weapon) takes the tag away, then they are set again.
+#
+#  A General also makes every Sarbaz (tag avr_rebel) around him stronger, all the time, without a button: see THE GENERAL
+#  below. Several Generals don't add up.
+#
+#  EASY TO TUNE: the numbers below
+# =====================================================================
+[core]
+# seconds, how much faster in percent, health it costs everybody, seconds until the next one
+@global marchTime: 6
+@global marchSpeed: 50
+@global marchHurt: 30
+@global marchCooldown: 30
+# seconds, armour (every hit does that much less damage), seconds until the next one
+@global standTime: 6
+@global standArmour: 6
+@global standCooldown: 30
+# how far the voice of a Commissar and of a General reaches. The pictures ring.png and range*.png are made for it
+@global orderRange: 150
+@global orderRangeGeneral: 250
+# what a Sarbaz gets while a General is within orderRangeGeneral: health, speed, damage (0.15 = 15% more)
+@global generalHp: 50
+@global generalSpeed: 0.2
+@global generalDamage: 0.15
+
+@memory marchEnd: float
+@memory standEnd: float
+# 1 = he has the health of the General
+@memory avrGeneral: float
+
+# With several kinds of people selected the game shows the buttons of all of them, as long as everybody has this tag
+showActionsWithMixedSelectionIfOtherUnitsHaveTag: avr_infantry
+
+#---------------------- Forced March
+[hiddenAction_avrMarchGo]
+autoTrigger: if memory.marchEnd <= self.timeAlive() and self.hp > ${marchHurt} and not self.hasParent() and not self.tags(includes='avr_stunned') and not self.tags(includes='avr_shahedSling') and (self.tags(includes='avr_orderMarch') or self.tags(includes='avr_orderMarchBig') or self.numberOfUnitsInTeam(withinRange=${orderRange}, greaterThan=0, withTag='avr_orderMarch') or self.numberOfUnitsInTeam(withinRange=${orderRangeGeneral}, greaterThan=0, withTag='avr_orderMarchBig'))
+autoTriggerCheckRate: every4Frames
+setUnitMemory: marchEnd = self.timeAlive() + ${marchTime}
+setResourcesWithLogic: hp = self.hp - ${marchHurt}
+spawnEffects: CUSTOM:avrMarchDust*3
+
+[hiddenAction_avrMarchOn]
+autoTrigger: if memory.marchEnd > self.timeAlive() and not self.tags(includes='avr_marchOn') and not self.tags(includes='avr_stunned') and not self.tags(includes='avr_slowed')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed=${movement.moveSpeed}*${1 + marchSpeed / 100}
+temporarilyAddTags: avr_marchOn
+temporarilyRemoveTags: avr_generalSpeed
+
+[hiddenAction_avrMarchOff]
+autoTrigger: if self.tags(includes='avr_marchOn') and memory.marchEnd <= self.timeAlive() and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed=${movement.moveSpeed}
+temporarilyRemoveTags: avr_marchOn, avr_generalSpeed
+
+#---------------------- Last Stand
+[hiddenAction_avrStandGo]
+autoTrigger: if memory.standEnd <= self.timeAlive() and not self.hasParent() and (self.tags(includes='avr_orderStand') or self.tags(includes='avr_orderStandBig') or self.numberOfUnitsInTeam(withinRange=${orderRange}, greaterThan=0, withTag='avr_orderStand') or self.numberOfUnitsInTeam(withinRange=${orderRangeGeneral}, greaterThan=0, withTag='avr_orderStandBig'))
+autoTriggerCheckRate: every4Frames
+setUnitMemory: standEnd = self.timeAlive() + ${standTime}
+
+# not while his armour is melted (all-units.template, avrMeltStart)
+[hiddenAction_avrStandOn]
+autoTrigger: if memory.standEnd > self.timeAlive() and not self.tags(includes='avr_standOn') and not self.tags(includes='avr_stunned') and memory.avrMeltEnd <= 0
+autoTriggerCheckRate: every4Frames
+setUnitStats: armour=${core.armour}+${standArmour}
+temporarilyAddTags: avr_standOn
+
+[hiddenAction_avrStandOff]
+autoTrigger: if self.tags(includes='avr_standOn') and memory.standEnd <= self.timeAlive() and not self.tags(includes='avr_stunned') and memory.avrMeltEnd <= 0
+autoTriggerCheckRate: every4Frames
+setUnitStats: armour=${core.armour}
+temporarilyRemoveTags: avr_standOn
+
+[hiddenAction_avrStandMelted]
+autoTrigger: if self.tags(includes='avr_standOn') and memory.avrMeltEnd > 0
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_standOn
+
+#---------------------- THE GENERAL: every Sarbaz around him is stronger
+# The health grows and shrinks in proportion (200 of 200 = 250 of 250, 100 of 200 = 125 of 250), so walking in and out of the
+# circle doesn't heal and never kills. He keeps it until he is 20 further away, so it doesn't flicker at the edge.
+# avr_generalOn = health and damage are set, avr_generalSpeed = the speed is set. A stun, a weapon or a march that sets
+# them back takes the tags away, then they are set again.
+[hiddenAction_avrGeneralIn]
+autoTrigger: if memory.avrGeneral <= 0 and self.tags(includes='avr_rebel') and self.hp >= 1 and not self.tags(includes='avr_stunned') and self.numberOfUnitsInTeam(withinRange=${orderRangeGeneral}, greaterThan=0, withTag='avr_general')
+autoTriggerCheckRate: every8Frames
+setUnitMemory: avrGeneral = 1, avrKeepHp = self.hp * (${core.maxHp} + ${generalHp}) / ${core.maxHp}
+alsoTriggerAction: avrGeneralSet
+
+# after a stun, or after he took or put away a drone
+[hiddenAction_avrGeneralAgain]
+autoTrigger: if memory.avrGeneral > 0 and not self.tags(includes='avr_generalOn') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every4Frames
+alsoTriggerAction: avrGeneralSet
+
+[hiddenAction_avrGeneralSet]
+buildSpeed: 0s
+setUnitStats: maxHp=${core.maxHp}+${generalHp}, shootDamageMultiplier=${1 + generalDamage}
+temporarilyAddTags: avr_generalOn
+# the upgrade of the Beacon is added again
+temporarilyRemoveTags: avr_hasDamage
+alsoTriggerAction: avrGeneralHealth
+
+[hiddenAction_avrGeneralHealth]
+buildSpeed: 0s
+setResourcesWithLogic: hp = max(self.hp, memory.avrKeepHp)
+alsoTriggerAction: avrGeneralForget
+
+[hiddenAction_avrGeneralForget]
+buildSpeed: 0s
+setUnitMemory: avrKeepHp = 0
+
+[hiddenAction_avrGeneralOut]
+autoTrigger: if self.tags(includes='avr_generalOn') and self.hp >= 1 and not self.tags(includes='avr_stunned') and not self.numberOfUnitsInTeam(withinRange=${orderRangeGeneral + 20}, greaterThan=0, withTag='avr_general')
+autoTriggerCheckRate: every8Frames
+setUnitMemory: avrGeneral = 0
+setResourcesWithLogic: hp = self.hp * ${core.maxHp} / (${core.maxHp} + ${generalHp})
+alsoTriggerAction: avrGeneralUnset
+
+[hiddenAction_avrGeneralUnset]
+buildSpeed: 0s
+setUnitStats: maxHp=${core.maxHp}, shootDamageMultiplier=1
+temporarilyRemoveTags: avr_generalOn, avr_hasDamage
+
+# not while he stands at his slingshot: that one can't move
+[hiddenAction_avrGeneralFast]
+autoTrigger: if self.tags(includes='avr_generalOn') and not self.tags(includes='avr_generalSpeed') and not self.tags(includes='avr_shahedSling') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed+=${generalSpeed}
+temporarilyAddTags: avr_generalSpeed
+
+[hiddenAction_avrGeneralSlow]
+autoTrigger: if self.tags(includes='avr_generalSpeed') and not self.tags(includes='avr_generalOn') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed-=${generalSpeed}
+temporarilyRemoveTags: avr_generalSpeed
+
+#---------------------- marks on the ground below him
+# golden star: a General is close. Only on selected Sarbazes
+[decal_avrGeneralMark]
+order: 0.25
+layer: beforeBody
+image: ROOT:humans/commissar/general_mark.png
+imageScale: 0.5
+alpha: 0.85
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhenSelectedByOwnPlayer: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if self.tags(includes='avr_generalOn') and not self.hasParent()
+
+[decal_avrMarchMark]
+order: 0.2
+layer: beforeBody
+image: ROOT:humans/commissar/march_mark.png
+frame_width: 26
+frame_height: 76
+frame: int(self.timeAlive() * 14) % 4
+alpha: min(0.9, max(0, memory.marchEnd - self.timeAlive()) * 1.5)
+teamColors: false
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if memory.marchEnd > self.timeAlive() and not self.hasParent()
+
+[decal_avrStandMark]
+order: 0.3
+layer: beforeBody
+image: ROOT:humans/commissar/stand_mark.png
+alpha: min(1, max(0, memory.standEnd - self.timeAlive()) * 1.5)
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if memory.standEnd > self.timeAlive() and not self.hasParent()
+
+[effect_avrMarchDust]
+image: ROOT:humans/commissar/smoke.png
+life: 26
+attachedToUnit: false
+fadeOut: true
+color: #C8B490
+scaleFrom: 0.1
+scaleTo: 0.32
+alpha: 0.4
+xSpeedRelativeRandom: 0.4
+ySpeedRelativeRandom: 0.4
+dirOffsetRandom: 180
+drawUnderUnits: true
+priority: verylow
+createWhenZoomedOut: false

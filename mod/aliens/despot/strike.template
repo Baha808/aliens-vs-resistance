@@ -1,0 +1,50 @@
+# =====================================================================
+#  A STRIKE OF THE DESPOT - invisible, stands on the spot that was hit until it is over (@global strikeEnd seconds)
+#  The copies: strike_abduct, strike_gamma, strike_gravity, strike_emp, strike_carpet. What they do to a unit is in all-units.template, it looks
+#  for the tags avr_empPulse, avr_gammaPulse and avr_gravPulse.
+# =====================================================================
+
+[core]
+class: CustomUnitMetadata
+@global strikeEnd: 3
+price: 0
+maxHp: 100
+mass: 1
+radius: 2
+isBio: false
+tags: avr_strike, avr_noStun, abdNoPick, avr_shortSight
+showInEditor: false
+
+isUnselectable: true
+canNotBeGivenOrdersByPlayer: true
+canNotBeDirectlyAttacked: true
+canNotBeDamaged: true
+disableAllUnitCollisions: true
+ignoreInUnitCapCalculation: true
+showOnMinimap: false
+explodeOnDeath: false
+hideScorchMark: true
+# the ship looks down there for a moment
+fogOfWarSightRange: 9
+autoTriggerCooldownTime: 0.1s
+
+[graphics]
+image: ROOT:aliens/despot/blank.png
+image_wreak: NONE
+image_shadow: NONE
+drawLayer: top
+
+[attack]
+canAttack: false
+canAttackFlyingUnits: false
+canAttackLandUnits: false
+canAttackUnderwaterUnits: false
+
+[movement]
+movementType: AIR
+moveSpeed: 0
+targetHeight: 0
+
+[hiddenAction_over]
+autoTrigger: if self.timeAlive() >= ${strikeEnd}
+deleteSelf: true

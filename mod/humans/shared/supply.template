@@ -1,0 +1,144 @@
+# =====================================================================
+#  SUPPLY of the humans - copied by the Headquarters, the Barracks and the Hangar (the aliens have aliens/shared/supply.template)
+#
+#  There is room for supplyCap from the start, nothing has to be built for it. Everybody on foot (tag avr_infantry) takes 1, every
+#  vehicle (tag avr_vehicle) takes 2, light ones (tag avr_light, order: avr_orderLight) take 1. People who ride in a vehicle or stand on an Outpost take their 1 as well.
+#
+#  Orders pay for it (avr_supply=1 or 2 in the price) and need  tags: avr_order . Nothing is given back when somebody dies: a few times a
+#  second everything is counted, and the free supply is set to what is left.
+#
+#  THE ORDERS THAT WAIT: the team can count units with a tag, but it can't look into the queue of a building. So every building works out
+#  what its queue and the men behind its door will take (supOrd) and shows that number with its own tags, like a binary number:
+#  avr_h1 + avr_h2 + avr_h4 ... + avr_h64. 5 = avr_h1 and avr_h4.
+# =====================================================================
+
+[core]
+# EASY TO TUNE
+@global supplyCap: 200
+# what one order of this building takes: 1, in the Hangar 2
+@global orderSupply: 1
+# the flag of a light vehicle behind the door (Hangar), it takes only 1. 31 = none
+@global lightDoor: 31
+@global supplyWait: 0.9
+@global supplyWaitDown: 0.45
+@memory supOrd: float
+@memory supMax: float
+@memory supUsed: float
+@memory supFree: float
+@memory supWait: float
+@memory supSeen: float
+
+[hiddenAction_avrSupplyCount]
+autoTrigger: if not self.isOnNeutralTeam() and self.completed()
+autoTriggerCheckRate: every8Frames
+setUnitMemory: supOrd = min(127, ${orderSupply} * (self.queueSize(withActionTag='avr_order') + select(self.hasFlag(id=1), 1, 0) + select(self.hasFlag(id=2), 1, 0) + select(self.hasFlag(id=3), 1, 0) + select(self.hasFlag(id=4), 1, 0) + select(self.hasFlag(id=5), 1, 0)) - (self.queueSize(withActionTag='avr_orderLight') + select(self.hasFlag(id=${lightDoor}), 1, 0)))
+alsoTriggerAction: avrH1On, avrH1Off, avrH2On, avrH2Off, avrH4On, avrH4Off, avrH8On, avrH8Off, avrH16On, avrH16Off, avrH32On, avrH32Off, avrH64On, avrH64Off, avrSupplyUsed, avrSupplyFree, avrSupplySame, avrSupplyDiffers, avrSupplySet
+
+[hiddenAction_avrH1On]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 1) % 2) >= 1 and not self.tags(includes='avr_h1')
+temporarilyAddTags: avr_h1
+
+[hiddenAction_avrH1Off]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 1) % 2) < 1 and self.tags(includes='avr_h1')
+temporarilyRemoveTags: avr_h1
+
+[hiddenAction_avrH2On]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 2) % 2) >= 1 and not self.tags(includes='avr_h2')
+temporarilyAddTags: avr_h2
+
+[hiddenAction_avrH2Off]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 2) % 2) < 1 and self.tags(includes='avr_h2')
+temporarilyRemoveTags: avr_h2
+
+[hiddenAction_avrH4On]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 4) % 2) >= 1 and not self.tags(includes='avr_h4')
+temporarilyAddTags: avr_h4
+
+[hiddenAction_avrH4Off]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 4) % 2) < 1 and self.tags(includes='avr_h4')
+temporarilyRemoveTags: avr_h4
+
+[hiddenAction_avrH8On]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 8) % 2) >= 1 and not self.tags(includes='avr_h8')
+temporarilyAddTags: avr_h8
+
+[hiddenAction_avrH8Off]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 8) % 2) < 1 and self.tags(includes='avr_h8')
+temporarilyRemoveTags: avr_h8
+
+[hiddenAction_avrH16On]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 16) % 2) >= 1 and not self.tags(includes='avr_h16')
+temporarilyAddTags: avr_h16
+
+[hiddenAction_avrH16Off]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 16) % 2) < 1 and self.tags(includes='avr_h16')
+temporarilyRemoveTags: avr_h16
+
+[hiddenAction_avrH32On]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 32) % 2) >= 1 and not self.tags(includes='avr_h32')
+temporarilyAddTags: avr_h32
+
+[hiddenAction_avrH32Off]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 32) % 2) < 1 and self.tags(includes='avr_h32')
+temporarilyRemoveTags: avr_h32
+
+[hiddenAction_avrH64On]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 64) % 2) >= 1 and not self.tags(includes='avr_h64')
+temporarilyAddTags: avr_h64
+
+[hiddenAction_avrH64Off]
+buildSpeed: 0s
+requireConditional: if (int(memory.supOrd / 64) % 2) < 1 and self.tags(includes='avr_h64')
+temporarilyRemoveTags: avr_h64
+
+[hiddenAction_avrSupplyUsed]
+buildSpeed: 0s
+setUnitMemory: supMax = ${supplyCap}, supUsed = self.numberOfUnitsInTeam(withTag='avr_infantry') + ((2 * self.numberOfUnitsInTeam(withTag='avr_vehicle')) - self.numberOfUnitsInTeam(withTag='avr_light')) + (1 * self.numberOfUnitsInTeam(withTag='avr_h1')) + (2 * self.numberOfUnitsInTeam(withTag='avr_h2')) + (4 * self.numberOfUnitsInTeam(withTag='avr_h4')) + (8 * self.numberOfUnitsInTeam(withTag='avr_h8')) + (16 * self.numberOfUnitsInTeam(withTag='avr_h16')) + (32 * self.numberOfUnitsInTeam(withTag='avr_h32')) + (64 * self.numberOfUnitsInTeam(withTag='avr_h64'))
+
+[hiddenAction_avrSupplyFree]
+buildSpeed: 0s
+setUnitMemory: supFree = max(0, memory.supMax - memory.supUsed) + 0.01
+
+[hiddenAction_avrSupplySame]
+buildSpeed: 0s
+requireConditional: if max(self.resource.avr_supply - memory.supFree, memory.supFree - self.resource.avr_supply) < 0.5
+setUnitMemory: supWait = 0
+
+[hiddenAction_avrSupplyDiffers]
+buildSpeed: 0s
+requireConditional: if max(self.resource.avr_supply - memory.supFree, memory.supFree - self.resource.avr_supply) >= 0.5 and (memory.supWait <= 0 or max(self.resource.avr_supply - memory.supSeen, memory.supSeen - self.resource.avr_supply) > 0.5)
+setUnitMemory: supWait = self.timeAlive(), supSeen = self.resource.avr_supply
+
+[hiddenAction_avrSupplySet]
+buildSpeed: 0s
+requireConditional: if max(self.resource.avr_supply - memory.supFree, memory.supFree - self.resource.avr_supply) >= 0.5 and memory.supWait > 0 and (self.timeAlive() - memory.supWait) >= select(self.resource.avr_supply > memory.supFree, ${supplyWaitDown}, ${supplyWait})
+setResourcesWithLogic: avr_supply = memory.supFree
+setUnitMemory: supWait = 0
+
+# only to read: used / there is
+[action_avrSupply]
+text: Supply: %{int(memory.supUsed)} / %{int(memory.supMax)}
+text_ru: Лимит: %{int(memory.supUsed)} / %{int(memory.supMax)}
+text_kk: Лимит: %{int(memory.supUsed)} / %{int(memory.supMax)}
+description: How many people and vehicles you can have, 200 at most.\n- Everybody on foot takes 1\n- Every vehicle takes 2
+description_ru: Сколько людей и машин у вас может быть, не больше 200.\n- Каждый пехотинец занимает 1\n- Каждая машина занимает 2
+description_kk: Қанша адамың мен көлігің бола алады, ең көбі 200.\n- Әр жаяу жауынгер 1 алады\n- Әр көлік 2 алады
+iconImage: ROOT:emblems/supply.png
+displayType: action
+pos: 9
+buildSpeed: 0s
+isActive: false
+ai_isDisabled: true

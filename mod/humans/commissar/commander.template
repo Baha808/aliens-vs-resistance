@@ -1,0 +1,1289 @@
+# =====================================================================
+#  WHAT THE COMMISSAR AND THE GENERAL SHARE (commissar.ini, general.ini)
+#
+#  The orders: a button gives him a tag for half a second, everybody around him looks for it (orders.template).
+#  The pistol works like the weapons of the Sarbaz (humans/rebel/rebel.ini): he only shoots while he stands, [turret_spot]
+#  makes him stop on an attack move.
+#
+#  Pictures: legs, cape below the belt, upper body and head are stacks of flat slices, twice as big as they are drawn
+#  (imageScale 0.5). rankNo: 0 Commissar, 1 General. legs_*.png: 0-15 he runs, 16 stands, 17-32 small steps.
+#  coat_*.png: hangs down, 8 pictures of the run. upper_*.png: pistol down, aims, blows the whistle, runs. Each of them for both.
+# =====================================================================
+[core]
+class: CustomUnitMetadata
+techLevel: 1
+buildSpeed: 10s
+mass: 600
+radius: 9
+displayRadius: 12
+isBio: false
+softCollisionOnAll: 5
+transportSlotsNeeded: 1
+fogOfWarSightRange: 18
+@global healRate: 4
+@global healWait: 5
+@global rideHurt: 50
+@global rankNo: 0
+autoTriggerCooldownTime: 0.2s
+explodeOnDeath: false
+hideScorchMark: true
+numBitsOnDeath: 0
+
+# from when on he can give the next order, until when he has the tag of the order, until when he blows the whistle
+@memory marchReady: float
+@memory standReady: float
+@memory orderEnd: float
+@memory callEnd: float
+@memory promoted: float
+@memory shotTime: float
+@memory seenTime: float
+@memory holdEnd: float
+@memory healTime: float
+@memory riding: float
+@memory truck: unit
+@memory walk: float
+@global stepPart: 0.6
+@global stepAway: 2
+@memory push: float
+@memory lastX: float
+@memory lastY: float
+@memory away: float
+@memory holdX: float
+@memory holdY: float
+# pushed by other units (isMoving is false then): push = how far it was moved since the last time, away = how far
+# it has slid from the place where it last put its feet down (holdX, holdY). Pushed hard: it walks along.
+# Pushed slowly: it takes a step whenever it is stepAway away. stepPart = part of a step for every pixel.
+updateUnitMemory: walk=select(self.hasParent(), 0, (memory.walk + select(self.isMoving(), select(memory.marchEnd > self.timeAlive(), 1.5, 1), select(memory.push > 0.58 and memory.push < 20, min(1.6, memory.push * ${stepPart}), select((memory.walk % 8) >= 0.5, min(1, 8 - (memory.walk % 8)), select(memory.away > ${stepAway}, 1, 0))))) % 16), push=0.96 * max(max(self.x - memory.lastX, memory.lastX - self.x), max(self.y - memory.lastY, memory.lastY - self.y)) + 0.4 * min(max(self.x - memory.lastX, memory.lastX - self.x), max(self.y - memory.lastY, memory.lastY - self.y)), lastX=self.x, lastY=self.y, away=0.96 * max(max(self.x - memory.holdX, memory.holdX - self.x), max(self.y - memory.holdY, memory.holdY - self.y)) + 0.4 * min(max(self.x - memory.holdX, memory.holdX - self.x), max(self.y - memory.holdY, memory.holdY - self.y)), holdX=select(self.isMoving() or (memory.walk % 8) >= 0.5, self.x, memory.holdX), holdY=select(self.isMoving() or (memory.walk % 8) >= 0.5, self.y, memory.holdY)
+updateUnitMemoryRate: 0.04s
+
+[graphics]
+image: blank.png
+image_wreak: NONE
+image_turret: NONE
+image_shadow: commissar_shadow.png
+shadowOffsetX: 0
+shadowOffsetY: 1
+lock_leg_rotation_with_main_turret: true
+showQueueBar: false
+
+[movement]
+movementType: LAND
+# false = everybody walks at his own speed. true = a group walks as fast as the slowest one
+joinsGroupFormations: false
+# the same with every weapon
+moveSpeed: 1.1
+moveAccelerationSpeed: 0.2
+moveDecelerationSpeed: 0.35
+maxTurnSpeed: 7
+turnAcceleration: 1.5
+reverseSpeedPercentage: 0
+
+[ai]
+useAsBuilder: false
+useAsAttacker: true
+
+#=====================================================================
+# THE ORDERS
+#=====================================================================
+[action_forcedMarch]
+text: Forced March
+text_ru: Марш-бросок
+text_kk: Жедел жорық
+description: Everybody on foot around him moves ${marchSpeed}% faster for ${marchTime} seconds, himself too.\n- Costs everyone ${marchHurt} health. Whoever has less doesn't join, so it never kills\n- Cooldown: ${marchCooldown}s
+description_ru: Все пехотинцы вокруг него и он сам двигаются на ${marchSpeed}% быстрее в течение ${marchTime} секунд.\n- Каждому это стоит ${marchHurt} здоровья. У кого меньше, тот не участвует, поэтому никто от этого не погибает\n- Перезарядка: ${marchCooldown} с
+description_kk: Айналасындағы жаяу жүргендердің бәрі және өзі ${marchTime} секунд бойы ${marchSpeed}% жылдамырақ қозғалады.\n- Әрқайсысы ${marchHurt} денсаулық жоғалтады. Одан азы қалғандар қатыспайды, сондықтан ешкім өлмейді\n- Қайта дайындалуы: ${marchCooldown} с
+iconImage: icon_march.png
+displayType: action
+pos: 6
+price: avr_radical=10
+buildSpeed: 0s
+highPriorityQueue: true
+allowMultipleInQueue: false
+# several commanders selected: only one of them does it
+onlyOneUnitAtATime: true
+isLocked: if self.hasParent()
+isLockedMessage: He has to get out first
+isLockedMessage_ru: Сначала он должен выйти
+isLockedMessage_kk: Алдымен ол түсуі керек
+isLockedAlt: if self.tags(includes='avr_stunned') or memory.marchReady > self.timeAlive()
+isLockedAltMessage: Still cooling down, or it is stunned
+isLockedAltMessage_ru: Ещё перезаряжается или оглушён
+isLockedAltMessage_kk: Әлі қайта дайындалып жатыр немесе есеңгіреп тұр
+setUnitMemory: marchReady = self.timeAlive() + ${marchCooldown}, orderEnd = self.timeAlive() + 0.5, callEnd = self.timeAlive() + 1.2
+addActionCooldownTime: ${marchCooldown}s
+temporarilyAddTags: avr_orderMarch
+playSoundAtUnit: whistle.wav
+spawnEffects: CUSTOM:marchRing
+ai_isDisabled: true
+
+[action_lastStand]
+text: Last Stand
+text_ru: Последний рубеж
+text_kk: Соңғы шеп
+description: Everybody on foot around him gets ${standArmour} armour for ${standTime} seconds, himself too: every hit does ${standArmour} less damage.\n- Cooldown: ${standCooldown}s
+description_ru: Все пехотинцы вокруг него и он сам получают ${standArmour} брони на ${standTime} секунд: каждое попадание наносит на ${standArmour} меньше урона.\n- Перезарядка: ${standCooldown} с
+description_kk: Айналасындағы жаяу жүргендердің бәрі және өзі ${standTime} секундқа ${standArmour} сауыт алады: әр соққының зақымы ${standArmour}-ға азаяды.\n- Қайта дайындалуы: ${standCooldown} с
+iconImage: icon_stand.png
+displayType: action
+pos: 7
+price: avr_radical=10
+buildSpeed: 0s
+highPriorityQueue: true
+allowMultipleInQueue: false
+# several commanders selected: only one of them does it
+onlyOneUnitAtATime: true
+isLocked: if self.hasParent()
+isLockedMessage: He has to get out first
+isLockedMessage_ru: Сначала он должен выйти
+isLockedMessage_kk: Алдымен ол түсуі керек
+isLockedAlt: if self.tags(includes='avr_stunned') or memory.standReady > self.timeAlive()
+isLockedAltMessage: Still cooling down, or it is stunned
+isLockedAltMessage_ru: Ещё перезаряжается или оглушён
+isLockedAltMessage_kk: Әлі қайта дайындалып жатыр немесе есеңгіреп тұр
+setUnitMemory: standReady = self.timeAlive() + ${standCooldown}, orderEnd = self.timeAlive() + 0.5, callEnd = self.timeAlive() + 1.2
+addActionCooldownTime: ${standCooldown}s
+temporarilyAddTags: avr_orderStand
+playSoundAtUnit: bugle.wav
+spawnEffects: CUSTOM:standRing
+ai_isDisabled: true
+
+[hiddenAction_orderDone]
+autoTrigger: if memory.orderEnd > 0 and memory.orderEnd <= self.timeAlive()
+autoTriggerCheckRate: every4Frames
+setUnitMemory: orderEnd = 0
+temporarilyRemoveTags: avr_orderMarch, avr_orderMarchBig, avr_orderStand, avr_orderStandBig
+
+# how far his voice reaches
+[decal_orderRange]
+order: 0.1
+layer: beforeBody
+image: range.png
+alpha: 0.4
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhenSelectedByOwnPlayer: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if not self.hasParent()
+
+#=====================================================================
+# THE REST
+#=====================================================================
+[hiddenAction_heal]
+autoTrigger: if self.hp < self.maxHp and self.hp >= 1 and (self.timeAlive() - memory.healTime) >= 0.5 and not self.isMoving() and not self.isAttacking() and not self.hasTakenDamage(withinSeconds=${healWait}) and (memory.shotTime <= 0 or (self.timeAlive() - memory.shotTime) > ${healWait})
+setUnitMemory: healTime = self.timeAlive()
+setResourcesWithLogic: hp = min(self.maxHp, self.hp + ${healRate * 0.5})
+
+#---------------------- in the bed of a Sarmat
+[hiddenAction_ride]
+autoTrigger: if self.hasParent() and memory.riding <= 0 and self.nearestUnit(withinRange=34, withTag='avr_pickup', relation='own') != nullUnit
+setUnitMemory: riding = 1, truck = self.nearestUnit(withinRange=34, withTag='avr_pickup', relation='own')
+
+[hiddenAction_rideFall]
+autoTrigger: if memory.riding > 0 and not self.hasParent() and (memory.truck == nullUnit or memory.truck.hp <= 0) and (self.isOverLiquid() or self.isOverClift())
+autoTriggerCheckRate: every4Frames
+setUnitMemory: riding = 0
+deleteSelf: true
+
+# the pickup was destroyed under him: he survives, but loses this much health
+
+[hiddenAction_rideCrash]
+autoTrigger: if memory.riding > 0 and not self.hasParent() and (memory.truck == nullUnit or memory.truck.hp <= 0)
+autoTriggerCheckRate: every4Frames
+setUnitMemory: riding = 0
+setResourcesWithLogic: hp = max(1, self.hp - ${rideHurt})
+spawnEffects: CUSTOM:hitDust*3
+
+# he got out normally
+
+[hiddenAction_rideOut]
+autoTrigger: if memory.riding > 0 and not self.hasParent() and memory.truck != nullUnit and memory.truck.hp > 0
+setUnitMemory: riding = 0
+
+# with the RPG he can hit aircraft
+
+[hiddenAction_shotPose]
+buildSpeed: 0s
+setUnitMemory: shotTime = self.timeAlive()
+
+# All weapons but the flamethrower only shoot while he stands. On an attack move, attack or guard order he has to
+# stop by himself: [turret_spot] and [turret_spotAir] fire a blank as soon as somebody is in range (no damage,
+# nothing to see), that makes him stand still, and only then the weapon shoots. memory.push < 0.7 in the weapons
+# = he really stands. A normal move order gets him out of there at once
+
+[hiddenAction_seen]
+buildSpeed: 0s
+setUnitMemory: seenTime = self.timeAlive()
+
+[hiddenAction_standStill]
+autoTrigger: if not self.hasParent() and memory.seenTime > 0 and (self.timeAlive() - memory.seenTime) < 0.5 and (memory.holdEnd - self.timeAlive()) < 0.1 and (self.hasActiveWaypoint(type='attackMove') or self.hasActiveWaypoint(type='attack') or self.hasActiveWaypoint(type='guard'))
+autoTriggerCheckRate: every4Frames
+setUnitMemory: holdEnd = max(memory.holdEnd, self.timeAlive()) + 0.3
+alsoQueueAction: hold
+
+# the next one is queued shortly before this one ends, so he doesn't creep forward in between
+
+[hiddenAction_hold]
+buildSpeed: 0.3s
+highPriorityQueue: true
+allowMultipleInQueue: true
+canPlayerCancel: false
+whenBuilding_cannotMove: true
+
+[attack]
+canAttack: true
+# not at what nobody of his side sees (all-units.template, SEEN OR NOT and HIGH GROUND)
+canOnlyAttackUnitsWithoutTags: avr_unseen
+canAttackFlyingUnits: false
+canAttackLandUnits: true
+canAttackUnderwaterUnits: false
+turretMultiTargeting: false
+
+[turret_body]
+x: 0
+y: 0
+canShoot: false
+invisible: true
+turnSpeed: 8
+turnSpeedAcceleration: 2
+
+[turret_pistol]
+attachedTo: body
+x: 0
+y: 0
+barrelX: 1.3
+barrelY: 22.7
+barrelHeight: 22.4
+invisible: true
+turnSpeed: 8
+limitingAngle: 25
+canAttackFlyingUnits: false
+canAttackCondition: if not self.hasParent() and not self.tags(includes='avr_stunned') and (not self.isMoving() or ((self.hasActiveWaypoint(type='attackMove') or self.hasActiveWaypoint(type='attack') or self.hasActiveWaypoint(type='guard')) and memory.push < 0.7))
+projectile: bullet
+canOnlyAttackUnitsWithoutTags: avr_unseen
+delay: 1s
+shoot_sound: pistol.wav
+shoot_sound_vol: 0.45
+shoot_flame: CUSTOM:muzzle, CUSTOM:muzzleGlow
+shoot_light: #FFE0A0
+onShoot_triggerActions: shotPose
+
+[turret_spot]
+attachedTo: body
+x: 0
+y: 0
+barrelY: 12
+barrelHeight: 17
+invisible: true
+turnSpeed: 8
+limitingAngle: 25
+showRangeUIGuide: false
+canAttackFlyingUnits: false
+canAttackCondition: if not self.hasParent() and not self.tags(includes='avr_stunned') and (self.hasActiveWaypoint(type='attackMove') or self.hasActiveWaypoint(type='attack') or self.hasActiveWaypoint(type='guard'))
+projectile: blank
+canOnlyAttackUnitsWithoutTags: avr_unseen
+delay: 18
+onShoot_triggerActions: seen
+
+[projectile_blank]
+instant: true
+invisible: true
+life: 1
+speed: 1
+directDamage: 0
+deflectionPower: -1
+hitSound: false
+explodeEffect: NONE
+
+[projectile_bullet]
+shieldDamageMultiplier: 0.5
+buildingDamageMultiplier: 0.6
+life: 60
+speed: 26
+image: bullet_long.png
+drawSize: 1
+hitSound: false
+explodeEffect: CUSTOM:hitSpark*2, CUSTOM:hitDust
+
+#=====================================================================
+# HOW HE MOVES: arm 1 carries everything above the belt and the coat, arm 2 never moves
+#=====================================================================
+[arm_1]
+x: 0
+y: 0
+image_end: blank.png
+drawOverBody: false
+lockMovement: true
+
+[arm_2]
+x: 0
+y: 0
+image_end: blank.png
+drawOverBody: false
+lockMovement: true
+
+[animation_walk]
+onActions: move
+blendIn: 0.1s
+blendOut: 0.15s
+arm1_0s: {x:0, y:0, height:0, dir:0}
+arm1_0.16s: {x:0, y:0, height:0, dir:5}
+arm1_0.32s: {x:0, y:0, height:0, dir:0}
+arm1_0.48s: {x:0, y:0, height:0, dir:-5}
+arm1_0.64s: {x:0, y:0, height:0, dir:0}
+
+[animation_breathe]
+onActions: idle
+blendIn: 0.2s
+blendOut: 0.15s
+arm1_0s: {x:0, y:0, height:0, dir:0}
+arm1_1.1s: {x:0, y:0, height:0.6, dir:0}
+arm1_2.2s: {x:0, y:0, height:0, dir:0}
+
+#=====================================================================
+# PICTURES
+#=====================================================================
+[decal_legsOutline]
+onlyWhileAlive: true
+order: 1
+imageStack: ROOT:humans/commissar/anim/legs_outline_00.png, ROOT:humans/commissar/anim/legs_outline_01.png, ROOT:humans/commissar/anim/legs_outline_02.png, ROOT:humans/commissar/anim/legs_outline_03.png, ROOT:humans/commissar/anim/legs_outline_04.png, ROOT:humans/commissar/anim/legs_outline_05.png, ROOT:humans/commissar/anim/legs_outline_06.png
+frame_width: 26
+frame_height: 58
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 2.4
+hOffset: 1.0
+teamColors: false
+isVisible: if not self.hasParent()
+
+[decal_legs]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 0.2
+imageStack: ROOT:humans/commissar/anim/legs_00.png
+
+[decal_legs_z1]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 1.4
+imageStack: ROOT:humans/commissar/anim/legs_01.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z2]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 2.6
+imageStack: ROOT:humans/commissar/anim/legs_02.png
+onlyWithZoomLevelOrMore: 0.25
+
+[decal_legs_z3]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 3.8
+imageStack: ROOT:humans/commissar/anim/legs_03.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z4]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 5
+imageStack: ROOT:humans/commissar/anim/legs_04.png
+
+[decal_legs_z5]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 6.2
+imageStack: ROOT:humans/commissar/anim/legs_05.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z6]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 7.4
+imageStack: ROOT:humans/commissar/anim/legs_06.png
+onlyWithZoomLevelOrMore: 0.25
+
+[decal_legs_z7]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 8.6
+imageStack: ROOT:humans/commissar/anim/legs_07.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z8]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 9.8
+imageStack: ROOT:humans/commissar/anim/legs_08.png
+
+[decal_legs_z9]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 11
+imageStack: ROOT:humans/commissar/anim/legs_09.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z10]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 12.2
+imageStack: ROOT:humans/commissar/anim/legs_10.png
+onlyWithZoomLevelOrMore: 0.25
+
+[decal_legs_z11]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 13.4
+imageStack: ROOT:humans/commissar/anim/legs_11.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z12]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 24
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 14.6
+imageStack: ROOT:humans/commissar/anim/legs_12.png, ROOT:humans/commissar/anim/legs_13.png
+
+[decal_coatOutline]
+yOffsetRelative: -6
+onlyWhileAlive: true
+order: 1.2
+imageStack: ROOT:humans/commissar/anim/coat_outline_00_km1_24_40x37.png, ROOT:humans/commissar/anim/coat_outline_01_km1_24_40x37.png, ROOT:humans/commissar/anim/coat_outline_02_km1_24_40x37.png, ROOT:humans/commissar/anim/coat_outline_03_km1_24_40x37.png
+frame_width: 40
+frame_height: 37
+frame: select((select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 1 + min(7, int(memory.walk * 0.5)), 0) + ${rankNo} * 9) < 9, (select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 1 + min(7, int(memory.walk * 0.5)), 0) + ${rankNo} * 9), ((select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 1 + min(7, int(memory.walk * 0.5)), 0) + ${rankNo} * 9) - 9))
+imageScale: 0.5
+stack_hOffset: 2.4
+hOffset: 7.0
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+isVisible: if not self.hasParent()
+
+[decal_coat]
+yOffsetRelative: -6
+onlyWhileAlive: true
+order: 2.6
+frame_width: 38
+frame_height: 35
+frame: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 1 + min(7, int(memory.walk * 0.5)), 0) + ${rankNo} * 9
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+isVisible: if not self.hasParent()
+hOffset: 6.2
+imageStack: ROOT:humans/commissar/anim/coat_00_km1_24_38x35.png
+
+[decal_coat_z1]
+yOffsetRelative: -6
+onlyWhileAlive: true
+order: 2.6
+frame_width: 38
+frame_height: 35
+frame: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 1 + min(7, int(memory.walk * 0.5)), 0) + ${rankNo} * 9
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+isVisible: if not self.hasParent()
+hOffset: 7.4
+imageStack: ROOT:humans/commissar/anim/coat_01_km1_24_38x35.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_coat_z2]
+yOffsetRelative: -6
+onlyWhileAlive: true
+order: 2.6
+frame_width: 38
+frame_height: 35
+frame: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 1 + min(7, int(memory.walk * 0.5)), 0) + ${rankNo} * 9
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+isVisible: if not self.hasParent()
+hOffset: 8.6
+imageStack: ROOT:humans/commissar/anim/coat_02_km1_24_38x35.png
+onlyWithZoomLevelOrMore: 0.25
+
+[decal_coat_z3]
+yOffsetRelative: -6
+onlyWhileAlive: true
+order: 2.6
+frame_width: 38
+frame_height: 35
+frame: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 1 + min(7, int(memory.walk * 0.5)), 0) + ${rankNo} * 9
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+isVisible: if not self.hasParent()
+hOffset: 9.8
+imageStack: ROOT:humans/commissar/anim/coat_03_km1_24_38x35.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_coat_z4]
+yOffsetRelative: -6
+onlyWhileAlive: true
+order: 2.6
+frame_width: 38
+frame_height: 35
+frame: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 1 + min(7, int(memory.walk * 0.5)), 0) + ${rankNo} * 9
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+isVisible: if not self.hasParent()
+hOffset: 11
+imageStack: ROOT:humans/commissar/anim/coat_04_km1_24_38x35.png
+
+[decal_coat_z5]
+yOffsetRelative: -6
+onlyWhileAlive: true
+order: 2.6
+frame_width: 38
+frame_height: 35
+frame: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 1 + min(7, int(memory.walk * 0.5)), 0) + ${rankNo} * 9
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+isVisible: if not self.hasParent()
+hOffset: 12.2
+imageStack: ROOT:humans/commissar/anim/coat_05_km1_24_38x35.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_coat_z6]
+yOffsetRelative: -6
+onlyWhileAlive: true
+order: 2.6
+frame_width: 38
+frame_height: 35
+frame: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 1 + min(7, int(memory.walk * 0.5)), 0) + ${rankNo} * 9
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+isVisible: if not self.hasParent()
+hOffset: 13.4
+imageStack: ROOT:humans/commissar/anim/coat_06_km1_24_38x35.png
+
+[decal_upperOutline]
+yOffsetRelative: 6.5
+onlyWhileAlive: true
+order: 1.4
+imageStack: ROOT:humans/commissar/anim/upper_outline_00_k0_m1_53x71.png, ROOT:humans/commissar/anim/upper_outline_01_k0_m1_53x71.png, ROOT:humans/commissar/anim/upper_outline_02_k0_m1_53x71.png, ROOT:humans/commissar/anim/upper_outline_03_k0_m1_53x71.png, ROOT:humans/commissar/anim/upper_outline_04_k0_m1_53x71.png, ROOT:humans/commissar/anim/upper_outline_05_k0_m1_53x71.png, ROOT:humans/commissar/anim/upper_outline_06_k0_m1_53x71.png, ROOT:humans/commissar/anim/upper_outline_07_k0_m1_53x71.png, ROOT:humans/commissar/anim/upper_outline_08_k0_m1_53x71.png, ROOT:humans/commissar/anim/upper_outline_09_k0_m1_53x71.png
+frame_width: 53
+frame_height: 71
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 2.4
+hOffset: 12.6
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+
+[decal_upper1]
+onlyWhileAlive: true
+order: 4
+frame_width: 36
+frame_height: 50
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 11.8
+imageStack: ROOT:humans/commissar/anim/upper_00_p.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper1_z1]
+onlyWhileAlive: true
+order: 4
+frame_width: 36
+frame_height: 50
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 13
+imageStack: ROOT:humans/commissar/anim/upper_01_p.png
+
+[decal_upper1Team0]
+yOffsetRelative: 3.5
+xOffsetRelative: -4.5
+onlyWhileAlive: true
+order: 4.0004
+frame_width: 9
+frame_height: 8
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: true
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 11.8
+imageStack: ROOT:humans/commissar/anim/upper_00_t_km1_m1_9x8.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper1Team0_z1]
+yOffsetRelative: 3.5
+xOffsetRelative: -4.5
+onlyWhileAlive: true
+order: 4.0004
+frame_width: 9
+frame_height: 8
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: true
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 13
+imageStack: ROOT:humans/commissar/anim/upper_01_t_km1_m1_9x8.png
+
+[decal_upper1Part1]
+onlyWhileAlive: true
+order: 4.0008
+frame_width: 46
+frame_height: 32
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 14.2
+imageStack: ROOT:humans/commissar/anim/upper_02_p.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper1Part1_z1]
+onlyWhileAlive: true
+order: 4.0008
+frame_width: 46
+frame_height: 32
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 15.4
+imageStack: ROOT:humans/commissar/anim/upper_03_p.png
+
+[decal_upper1Team1]
+yOffsetRelative: 2.5
+onlyWhileAlive: true
+order: 4.0012
+frame_width: 22
+frame_height: 12
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: true
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 14.2
+imageStack: ROOT:humans/commissar/anim/upper_02_t_km1_m1_22x12.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper1Team1_z1]
+yOffsetRelative: 2.5
+onlyWhileAlive: true
+order: 4.0012
+frame_width: 22
+frame_height: 12
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: true
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 15.4
+imageStack: ROOT:humans/commissar/anim/upper_03_t_km1_m1_22x12.png
+
+[decal_upper1Part2]
+onlyWhileAlive: true
+order: 4.0016
+frame_width: 48
+frame_height: 36
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 16.6
+imageStack: ROOT:humans/commissar/anim/upper_04_p.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper1Part2_z1]
+onlyWhileAlive: true
+order: 4.0016
+frame_width: 48
+frame_height: 36
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 17.8
+imageStack: ROOT:humans/commissar/anim/upper_05_p.png
+
+[decal_upper1Team2]
+yOffsetRelative: 3
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.002
+frame_width: 12
+frame_height: 12
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: true
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 16.6
+imageStack: ROOT:humans/commissar/anim/upper_04_t_k3_m1_12x12.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper1Team2_z1]
+yOffsetRelative: 3
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.002
+frame_width: 12
+frame_height: 12
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: true
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 17.8
+imageStack: ROOT:humans/commissar/anim/upper_05_t_k3_m1_12x12.png
+
+[decal_upper1Part3]
+onlyWhileAlive: true
+order: 4.0024
+frame_width: 44
+frame_height: 56
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 19
+imageStack: ROOT:humans/commissar/anim/upper_06_p.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper1Part3_z1]
+onlyWhileAlive: true
+order: 4.0024
+frame_width: 44
+frame_height: 56
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 20.2
+imageStack: ROOT:humans/commissar/anim/upper_07_p.png
+
+[decal_upper1Team3]
+yOffsetRelative: 1.5
+xOffsetRelative: -2
+onlyWhileAlive: true
+order: 4.0028
+imageStack: ROOT:humans/commissar/anim/upper_06_t_km1_m1_11x18.png, ROOT:humans/commissar/anim/upper_07_t_km1_m1_11x18.png
+frame_width: 11
+frame_height: 18
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 19
+teamColors: true
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+
+[decal_upper2]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 21.4
+imageStack: ROOT:humans/commissar/anim/upper_08_k4_m1_47x58.png
+
+[decal_upper2_z1]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 22.6
+imageStack: ROOT:humans/commissar/anim/upper_09_k4_m1_47x58.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper2_z2]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 23.8
+imageStack: ROOT:humans/commissar/anim/upper_10_k4_m1_47x58.png
+onlyWithZoomLevelOrMore: 0.25
+
+[decal_upper2_z3]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 25
+imageStack: ROOT:humans/commissar/anim/upper_11_k4_m1_47x58.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper2_z4]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 26.2
+imageStack: ROOT:humans/commissar/anim/upper_12_k4_m1_47x58.png
+
+[decal_upper2_z5]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 27.4
+imageStack: ROOT:humans/commissar/anim/upper_13_k4_m1_47x58.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper2_z6]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 28.6
+imageStack: ROOT:humans/commissar/anim/upper_14_k4_m1_47x58.png
+onlyWithZoomLevelOrMore: 0.25
+
+[decal_upper2_z7]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 29.8
+imageStack: ROOT:humans/commissar/anim/upper_15_k4_m1_47x58.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper2_z8]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 31
+imageStack: ROOT:humans/commissar/anim/upper_16_k4_m1_47x58.png
+
+[decal_upper2_z9]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 32.2
+imageStack: ROOT:humans/commissar/anim/upper_17_k4_m1_47x58.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_upper2_z10]
+yOffsetRelative: 9
+xOffsetRelative: 1
+onlyWhileAlive: true
+order: 4.1
+frame_width: 47
+frame_height: 58
+frame: select(memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5, 1, select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 3, select(memory.callEnd > self.timeAlive(), 2, select((self.isAttacking() or (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 1.5)), 1, 0)))) + ${rankNo} * 4
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 33.4
+imageStack: ROOT:humans/commissar/anim/upper_18_k4_m1_47x58.png
+
+[decal_headOutline]
+onlyWhileAlive: true
+order: 1.5
+imageStack: ROOT:humans/commissar/anim/head_outline_00.png, ROOT:humans/commissar/anim/head_outline_01.png, ROOT:humans/commissar/anim/head_outline_02.png, ROOT:humans/commissar/anim/head_outline_03.png, ROOT:humans/commissar/anim/head_outline_04.png
+frame_width: 24
+frame_height: 40
+frame: ${rankNo} + select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 2, 0)
+imageScale: 0.5
+stack_hOffset: 2.4
+hOffset: 21.0
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+
+[decal_head1]
+onlyWhileAlive: true
+order: 5.0
+frame_width: 16
+frame_height: 38
+frame: ${rankNo} + select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 2, 0)
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 20.2
+imageStack: ROOT:humans/commissar/anim/head_00.png
+
+[decal_head1_z1]
+onlyWhileAlive: true
+order: 5.0
+frame_width: 16
+frame_height: 38
+frame: ${rankNo} + select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 2, 0)
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 21.4
+imageStack: ROOT:humans/commissar/anim/head_01.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_head1_z2]
+onlyWhileAlive: true
+order: 5.0
+frame_width: 16
+frame_height: 38
+frame: ${rankNo} + select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 2, 0)
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 22.6
+imageStack: ROOT:humans/commissar/anim/head_02.png
+onlyWithZoomLevelOrMore: 0.25
+
+[decal_head1_z3]
+onlyWhileAlive: true
+order: 5.0
+frame_width: 16
+frame_height: 38
+frame: ${rankNo} + select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 2, 0)
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 23.8
+imageStack: ROOT:humans/commissar/anim/head_03.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_head1_z4]
+onlyWhileAlive: true
+order: 5.0
+frame_width: 16
+frame_height: 38
+frame: ${rankNo} + select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 2, 0)
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 25
+imageStack: ROOT:humans/commissar/anim/head_04.png, ROOT:humans/commissar/anim/head_05.png
+
+[decal_head2]
+onlyWhileAlive: true
+order: 5.1
+imageStack: ROOT:humans/commissar/anim/head_06_p.png
+frame_width: 16
+frame_height: 34
+frame: ${rankNo} + select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 2, 0)
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 27.4
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+
+[decal_head2Team0]
+onlyWhileAlive: true
+order: 5.1004
+imageStack: ROOT:humans/commissar/anim/head_06_t.png
+frame_width: 16
+frame_height: 30
+frame: ${rankNo} + select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 2, 0)
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 27.4
+teamColors: true
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+
+[decal_head3]
+onlyWhileAlive: true
+order: 5.2
+frame_width: 22
+frame_height: 36
+frame: ${rankNo} + select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 2, 0)
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 28.6
+imageStack: ROOT:humans/commissar/anim/head_07.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_head3_z1]
+onlyWhileAlive: true
+order: 5.2
+frame_width: 22
+frame_height: 36
+frame: ${rankNo} + select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 2, 0)
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+basePositionFromLegEnd: arm1
+yOffsetAbsolute: select((self.isMoving() and not self.hasParent() and not (memory.shotTime > 0 and (self.timeAlive() - memory.shotTime) < 0.5)), 0 - 0.91 * sin(memory.walk * 45 - 212.4), 0 - 0.18 * min(memory.walk % 8, 8 - (memory.walk % 8))) + select(self.hasParent(), 2, 0)
+hOffset: 29.8
+imageStack: ROOT:humans/commissar/anim/head_08.png
+
+[effect_muzzle]
+image: impact.png
+life: 5
+attachedToUnit: false
+fadeOut: true
+color: #FFFFFF
+scaleFrom: 0.16
+scaleTo: 0.1
+alpha: 1
+drawUnderUnits: false
+dirOffsetRandom: 180
+
+[effect_muzzleGlow]
+image: SHARED:light_50.png
+life: 7
+attachedToUnit: false
+fadeOut: true
+color: #FFC060
+scaleFrom: 0.5
+scaleTo: 0.2
+alpha: 0.7
+drawUnderUnits: false
+
+[effect_hitSpark]
+image: SHARED:spark.png
+life: 12
+attachedToUnit: false
+fadeOut: true
+color: #FFD890
+scaleFrom: 0.5
+scaleTo: 0.2
+alpha: 0.9
+drawUnderUnits: false
+xSpeedRelativeRandom: 0.8
+ySpeedRelativeRandom: 0.8
+priority: verylow
+
+[effect_hitDust]
+image: smoke.png
+life: 22
+attachedToUnit: false
+fadeOut: true
+color: #C8B490
+scaleFrom: 0.08
+scaleTo: 0.25
+alpha: 0.35
+drawUnderUnits: false
+dirOffsetRandom: 180
+priority: verylow
+createWhenZoomedOut: false

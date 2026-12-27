@@ -1,0 +1,75 @@
+# =====================================================================
+#  What happens when a generator (or its construction site) is destroyed: the point
+#  is neutral again, with the supplies that are left (memory.used). Shared by generator.ini, generator_drop.ini and large_generator.ini.
+# =====================================================================
+
+[core]
+disableDeathOnZeroHp: true
+# when the upgrade was started (0 = not yet), and if the large generator has got its extra health
+@memory upStart: float
+@memory grown: float
+
+[hiddenAction_generatorFalls]
+autoTrigger: if self.hp < 1 and not self.isOnNeutralTeam() and not self.lastConverted(withinSeconds=1)
+setResourcesWithLogic: hp = 100
+setUnitMemory: cap = 0, dropStart = 0, upStart = 0, grown = 0, toldEmpty = 0, trying = 0, takenTime = 0, laid = 0, idx = 0, n = 0, here = 0, empties = 0, wait = 0, rounds = 0
+addResources: unsetFlag=5-7, unsetFlag=13-14
+spawnEffects: shockwave, smallExplosion, CUSTOM:genBlast, CUSTOM:genFlame*16, CUSTOM:genDust*14
+playSoundAtUnit: unit_explode
+showMessageToPlayer: A Plasma Generator was destroyed. The strategic point is neutral again.
+showMessageToPlayer_ru: Плазменный генератор уничтожен. Стратегическая точка снова нейтральна.
+showMessageToPlayer_kk: Плазма генераторы жойылды. Стратегиялық нүкте қайтадан бейтарап.
+alsoTriggerAction: goNeutral
+
+[hiddenAction_goNeutral]
+buildSpeed: 0s
+switchToNeutralTeam: true
+
+[hiddenAction_pointAgain]
+autoTrigger: if self.isOnNeutralTeam()
+convertTo: ${pointUnit}
+
+[effect_genBlast]
+image: SHARED:light_50.png
+life: 40
+attachedToUnit: false
+fadeOut: true
+color: #FFD060
+scaleFrom: 4
+scaleTo: 1.5
+alpha: 1
+drawUnderUnits: false
+
+[effect_genDust]
+image: ROOT:aliens/shared/dust.png
+life: 120
+attachedToUnit: false
+fadeOut: true
+fadeInTime: 4
+scaleFrom: 0.8
+scaleTo: 2.8
+alpha: 0.75
+atmospheric: true
+dirOffsetRandom: 180
+xOffsetRelativeRandom: 44
+yOffsetRelativeRandom: 36
+xSpeedAbsoluteRandom: 1.8
+ySpeedAbsoluteRandom: 1.3
+hSpeed: 0.2
+drawUnderUnits: false
+
+# the plasma that flies out
+[effect_genFlame]
+image: SHARED:light_50.png
+life: 45
+attachedToUnit: false
+fadeOut: true
+color: #FFCC40
+scaleFrom: 0.8
+scaleTo: 0.1
+alpha: 0.9
+physics: true
+hSpeed: 1.6
+xSpeedRelativeRandom: 2.2
+ySpeedRelativeRandom: 2.2
+drawUnderUnits: false

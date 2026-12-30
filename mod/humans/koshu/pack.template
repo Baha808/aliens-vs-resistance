@@ -1,0 +1,79 @@
+# =====================================================================
+#  KOSHU - copyFrom of every building that can move (Headquarters, Command Center, Barracks, Garage, Drone Manufactory)
+#
+#  [action_koshu] packs it for koshuTime seconds (memory.koshu 0 - 1, the tent sinks), then the building turns into its lorry (truck_*.ini,
+#  truck.template). The lorry turns back into the building with flag 18, that says: just arrived, put up the tent again (memory.koshu 1 - 0).
+#  Each building sets koshuTruck itself and counts memory.koshu in its own updateUnitMemory.
+# =====================================================================
+[core]
+@global koshuTime: 6
+@global koshuTruck: avr_truckBarracks
+@memory koshu: float
+
+[action_koshu]
+text: Koshu: pack up
+text_ru: Кошу: собраться
+text_kk: Көшу: жиналу
+description: Packs this building into a lorry. Takes ${koshuTime} seconds.\n- The lorry drives where you want and puts the building up again, that takes ${koshuTime} seconds too and costs nothing\n- The lorry has half the health. When it is destroyed, the building is lost\n- Add-ons stay where they are\n- Not while something is made here
+description_ru: Собирает это здание в грузовик. Занимает ${koshuTime} секунд.\n- Грузовик едет куда угодно и ставит здание снова, это тоже занимает ${koshuTime} секунд и ничего не стоит\n- У грузовика вдвое меньше здоровья. Если его уничтожат, здание потеряно\n- Пристройки остаются на месте\n- Нельзя, пока здесь что-то производится
+description_kk: Бұл ғимаратты жүк көлігіне жинайды. ${koshuTime} секунд алады.\n- Жүк көлігі қалаған жеріңізге барып, ғимаратты қайта тұрғызады, бұл да ${koshuTime} секунд алады және тегін\n- Жүк көлігінің денсаулығы екі есе аз. Ол жойылса, ғимарат жоғалады\n- Қосымша ғимараттар орнында қалады\n- Мұнда бірдеңе жасалып жатқанда болмайды
+iconImage: ROOT:humans/koshu/icon_koshu.png
+displayType: action
+tags: avr_koshuOrder
+pos: 20
+buildSpeed: ${koshuTime}s
+allowMultipleInQueue: false
+isLocked: if self.queueSize(withActionTag='avr_koshuOrder') < 1 and (self.queueSize(greaterThan=0) or memory.koshu > 0.01)
+isLockedMessage: First finish or cancel what is made here
+isLockedMessage_ru: Сначала закончите или отмените производство
+isLockedMessage_kk: Алдымен мұнда жасалып жатқанды аяқтаңыз немесе тоқтатыңыз
+setResourcesWithLogic: hp = max(1, self.hp * 0.5)
+alsoTriggerAction: koshuGo
+spawnEffects: CUSTOM:koshuDust*12
+playSoundAtUnit: ROOT:humans/shared/weld.wav
+ai_isDisabled: true
+
+[hiddenAction_koshuGo]
+buildSpeed: 0s
+convertTo: ${koshuTruck}
+
+# just arrived
+[hiddenAction_koshuBack]
+autoTrigger: if self.hasFlag(id=18)
+autoTriggerCheckRate: everyFrame
+addResources: unsetFlag=18
+setUnitMemory: koshu = 1
+setResourcesWithLogic: hp = min(self.maxHp, self.hp * 2)
+spawnEffects: CUSTOM:koshuDust*12
+playSoundAtUnit: ROOT:humans/shared/weld.wav
+alsoQueueAction: koshuPutUp
+
+# nothing can be made here until it stands
+[hiddenAction_koshuPutUp]
+buildSpeed: ${koshuTime}s
+highPriorityQueue: true
+allowMultipleInQueue: false
+canPlayerCancel: false
+
+[hiddenAction_koshuWork]
+autoTrigger: if memory.koshu > 0.05 and memory.koshu < 0.95 and int(self.timeAlive() * 5) % 3 == 0
+spawnEffects: CUSTOM:koshuDust*2
+
+[effect_koshuDust]
+image: ROOT:humans/shahed/smoke.png
+life: 70
+lifeRandom: 30
+attachedToUnit: false
+fadeOut: true
+color: #C2AE88
+scaleFrom: 0.3
+scaleTo: 1.3
+alpha: 0.5
+dirOffsetRandom: 180
+xOffsetRelativeRandom: 60
+yOffsetRelativeRandom: 50
+xSpeedRelativeRandom: 0.6
+ySpeedRelativeRandom: 0.6
+hSpeed: 0.2
+drawUnderUnits: false
+priority: low

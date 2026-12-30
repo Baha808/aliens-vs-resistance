@@ -7,7 +7,7 @@
 
 # Aliens vs Resistance
 
-A mod for [Rusted Warfare](https://store.steampowered.com/app/647960/Rusted_Warfare__RTS/) with two new factions and five maps.
+A mod for [Rusted Warfare](https://store.steampowered.com/app/647960/Rusted_Warfare__RTS/) with two new factions and six maps.
 Aliens have colonized the Earth. What is left of humanity fights back with whatever it can weld together.
 
 **Work in progress.** Balance changes often and there is no computer opponent for the two factions yet, so play it with friends.
@@ -32,25 +32,28 @@ Few units, and every one of them is a hero with abilities. Buildings drop from o
 Units: Orbiter, Abductor, Enforcer, Gendarme, Peacekeeper, Executor, Oppressor, Watcher, Despot.
 
 ### Resistance
-Cheap fighters, trucks and tanks made of junk, and drones. They collect scrap from dead aliens and turn it against them.
+Cheap fighters, trucks and tanks made of junk, and drones. They collect scrap from dead aliens and turn it against them. Their buildings can pack up into lorries and move.
 
 ![Anka and Bayraktar](pictures/anka_and_bayraktar.png)
+![Commanders and lorries](pictures/koshu_and_commanders.jpg)
 ![Naiman and Kipchak](pictures/naiman_and_kipchak.jpg)
 ![Sarmat](pictures/sarmat.jpg)
 ![Aspan](pictures/aspan.jpg)
 
-Units: Field Engineer, Sarbaz, Ulan, Otshashar, Batyr, Mergen, Medic, Commissar, General, Shahed, Anka, Bayraktar, Sarmat, Kipchak, Naiman, Aspan, Oghuz.
+Units: Field Engineer, Sarbaz, Ulan, Otshashar, Batyr, Mergen, Medic, Commissar, General, Drone Commander, Tank Commander, Shahed, Anka, Bayraktar, Sarmat, Kipchak, Naiman, Aspan, Oghuz.
 
 ## Maps
 
 | Map | Players |
 |---|---|
 | Kokaral | 2 |
+| Temirtau | 2 |
 | Disco Bloodbath | 4 |
 | Qatonqaraghay | 4 |
 | Qarakol | 4 |
 | Baiqongyr | 6 |
 
+![Temirtau](pictures/temirtau.jpg)
 ![Qarakol](pictures/qarakol.jpg)
 
 The maps need the mod.

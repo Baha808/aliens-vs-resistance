@@ -1,0 +1,76 @@
+# =====================================================================
+#  copyFrom of the vehicles: while a Tank Commander (tank_commander.ini) is within tankRange they are faster, reach further and have more armour.
+#  Every vehicle sets tankSpeed and tankReach itself: 10% of its speed, 5% of its range.
+#  avr_generalSpeed, avr_tankReach, avr_tankArmour = this one is set. Whatever sets the speed, the range or the armour back (a stun, melted armour)
+#  takes the tag away, then it is set again, like with the General (orders.template).
+# =====================================================================
+[core]
+@global tankRange: 300
+@global tankArmour: 5
+@global tankSpeed: 0.1
+@global tankReach: 10
+
+[hiddenAction_avrTankIn]
+autoTrigger: if not self.tags(includes='avr_tankOn') and self.numberOfUnitsInTeam(withinRange=${tankRange}, greaterThan=0, withTag='avr_tankCommander')
+autoTriggerCheckRate: every8Frames
+temporarilyAddTags: avr_tankOn
+
+[hiddenAction_avrTankOut]
+autoTrigger: if self.tags(includes='avr_tankOn') and not self.numberOfUnitsInTeam(withinRange=${tankRange + 20}, greaterThan=0, withTag='avr_tankCommander')
+autoTriggerCheckRate: every8Frames
+temporarilyRemoveTags: avr_tankOn
+
+[hiddenAction_avrTankFast]
+autoTrigger: if self.tags(includes='avr_tankOn') and not self.tags(includes='avr_generalSpeed') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed+=${tankSpeed}
+temporarilyAddTags: avr_generalSpeed
+
+[hiddenAction_avrTankSlow]
+autoTrigger: if self.tags(includes='avr_generalSpeed') and not self.tags(includes='avr_tankOn') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every4Frames
+setUnitStats: moveSpeed-=${tankSpeed}
+temporarilyRemoveTags: avr_generalSpeed
+
+[hiddenAction_avrTankFar]
+autoTrigger: if self.tags(includes='avr_tankOn') and not self.tags(includes='avr_tankReach') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every4Frames
+setUnitStats: maxAttackRange+=${tankReach}
+temporarilyAddTags: avr_tankReach
+
+[hiddenAction_avrTankNear]
+autoTrigger: if self.tags(includes='avr_tankReach') and not self.tags(includes='avr_tankOn') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every4Frames
+setUnitStats: maxAttackRange-=${tankReach}
+temporarilyRemoveTags: avr_tankReach
+
+[hiddenAction_avrTankHard]
+autoTrigger: if self.tags(includes='avr_tankOn') and not self.tags(includes='avr_tankArmour') and not self.tags(includes='avr_stunned') and memory.avrMeltEnd <= 0
+autoTriggerCheckRate: every4Frames
+setUnitStats: armour=${core.armour}+${tankArmour}
+temporarilyAddTags: avr_tankArmour
+
+[hiddenAction_avrTankSoft]
+autoTrigger: if self.tags(includes='avr_tankArmour') and not self.tags(includes='avr_tankOn') and not self.tags(includes='avr_stunned') and memory.avrMeltEnd <= 0
+autoTriggerCheckRate: every4Frames
+setUnitStats: armour=${core.armour}
+temporarilyRemoveTags: avr_tankArmour
+
+[hiddenAction_avrTankMelted]
+autoTrigger: if self.tags(includes='avr_tankArmour') and memory.avrMeltEnd > 0
+autoTriggerCheckRate: every4Frames
+temporarilyRemoveTags: avr_tankArmour
+
+# golden star below selected vehicles
+[decal_avrTankMark]
+order: 0.25
+layer: beforeBody
+image: ROOT:humans/commissar/general_mark.png
+imageScale: 1
+alpha: 0.85
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhenSelectedByOwnPlayer: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if self.tags(includes='avr_tankOn')

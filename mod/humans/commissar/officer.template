@@ -1,0 +1,547 @@
+# =====================================================================
+#  WHAT THE DRONE COMMANDER AND THE TANK COMMANDER SHARE (drone_commander.ini, tank_commander.ini). Both are ordered at the Command Center.
+#  They fight and walk like the Commissar (commander.template), but they have no orders, what they do for the others works all the time.
+# =====================================================================
+
+[core]
+class: CustomUnitMetadata
+techLevel: 1
+buildSpeed: 10s
+mass: 600
+radius: 9
+displayRadius: 12
+uiTargetRadius: 20
+isBio: false
+softCollisionOnAll: 5
+transportSlotsNeeded: 1
+fogOfWarSightRange: 18
+@global healRate: 4
+@global healWait: 5
+@global rideHurt: 50
+@global rankNo: 0
+autoTriggerCooldownTime: 0.2s
+# no showActionsWithMixedSelectionIfOtherUnitsHaveTag here: the game would take the commander for the same kind of unit when the player double-clicks a Sarbaz
+explodeOnDeath: false
+hideScorchMark: true
+numBitsOnDeath: 0
+
+# from when on he can give the next order, until when he has the tag of the order, until when he blows the whistle
+@memory marchReady: float
+@memory standReady: float
+@memory orderEnd: float
+@memory callEnd: float
+@memory promoted: float
+@memory shotTime: float
+@memory seenTime: float
+@memory holdEnd: float
+@memory healTime: float
+@memory riding: float
+@memory truck: unit
+@memory walk: float
+@global stepPart: 0.6
+@global stepAway: 2
+@memory push: float
+@memory lastX: float
+@memory lastY: float
+@memory away: float
+@memory holdX: float
+@memory holdY: float
+# pushed by other units (isMoving is false then): push = how far it was moved since the last time, away = how far
+# it has slid from the place where it last put its feet down (holdX, holdY). Pushed hard: it walks along.
+# Pushed slowly: it takes a step whenever it is stepAway away. stepPart = part of a step for every pixel.
+updateUnitMemory: walk=select(self.hasParent(), 0, (memory.walk + select(self.isMoving(), select(memory.marchEnd > self.timeAlive(), 1.5, 1), select(memory.push > 0.58 and memory.push < 20, min(1.6, memory.push * ${stepPart}), select((memory.walk % 8) >= 0.5, min(1, 8 - (memory.walk % 8)), select(memory.away > ${stepAway}, 1, 0))))) % 16), push=0.96 * max(max(self.x - memory.lastX, memory.lastX - self.x), max(self.y - memory.lastY, memory.lastY - self.y)) + 0.4 * min(max(self.x - memory.lastX, memory.lastX - self.x), max(self.y - memory.lastY, memory.lastY - self.y)), lastX=self.x, lastY=self.y, away=0.96 * max(max(self.x - memory.holdX, memory.holdX - self.x), max(self.y - memory.holdY, memory.holdY - self.y)) + 0.4 * min(max(self.x - memory.holdX, memory.holdX - self.x), max(self.y - memory.holdY, memory.holdY - self.y)), holdX=select(self.isMoving() or (memory.walk % 8) >= 0.5, self.x, memory.holdX), holdY=select(self.isMoving() or (memory.walk % 8) >= 0.5, self.y, memory.holdY)
+updateUnitMemoryRate: 0.04s
+# its centre is that much higher than its feet, so that a click on the body selects it. Everything it draws is that much lower (hOffset, barrelHeight)
+@global bodyLift: 10
+
+[graphics]
+image: ROOT:humans/commissar/blank.png
+image_wreak: NONE
+image_turret: NONE
+image_shadow: ROOT:humans/commissar/commissar_shadow.png
+shadowOffsetX: 0
+shadowOffsetY: 1
+lock_leg_rotation_with_main_turret: true
+showQueueBar: false
+showSelectionIndicator: false
+
+[movement]
+movementType: LAND
+# false = everybody walks at his own speed. true = a group walks as fast as the slowest one
+joinsGroupFormations: false
+# the same with every weapon
+moveSpeed: 1.1
+moveAccelerationSpeed: 0.2
+moveDecelerationSpeed: 0.35
+maxTurnSpeed: 7
+turnAcceleration: 1.5
+reverseSpeedPercentage: 0
+targetHeight: 10
+targetHeightDrift: 0
+startingHeightOffset: 10
+
+[ai]
+useAsBuilder: false
+useAsAttacker: true
+
+#=====================================================================
+# THE REST
+#=====================================================================
+[hiddenAction_heal]
+autoTrigger: if self.hp < self.maxHp and self.hp >= 1 and (self.timeAlive() - memory.healTime) >= 0.5 and not self.isMoving() and not self.isAttacking() and not self.hasTakenDamage(withinSeconds=${healWait}) and (memory.shotTime <= 0 or (self.timeAlive() - memory.shotTime) > ${healWait})
+setUnitMemory: healTime = self.timeAlive()
+setResourcesWithLogic: hp = min(self.maxHp, self.hp + ${healRate * 0.5})
+
+#---------------------- in the bed of a Sarmat
+[hiddenAction_ride]
+autoTrigger: if self.hasParent() and memory.riding <= 0 and self.nearestUnit(withinRange=34, withTag='avr_pickup', relation='own') != nullUnit
+setUnitMemory: riding = 1, truck = self.nearestUnit(withinRange=34, withTag='avr_pickup', relation='own')
+
+[hiddenAction_rideFall]
+autoTrigger: if memory.riding > 0 and not self.hasParent() and (memory.truck == nullUnit or memory.truck.hp <= 0) and (self.isOverLiquid() or self.isOverClift())
+autoTriggerCheckRate: every4Frames
+setUnitMemory: riding = 0
+deleteSelf: true
+
+# the pickup was destroyed under him: he survives, but loses this much health
+
+[hiddenAction_rideCrash]
+autoTrigger: if memory.riding > 0 and not self.hasParent() and (memory.truck == nullUnit or memory.truck.hp <= 0)
+autoTriggerCheckRate: every4Frames
+setUnitMemory: riding = 0
+setResourcesWithLogic: hp = max(1, self.hp - ${rideHurt})
+spawnEffects: CUSTOM:hitDustLow*3
+
+# he got out normally
+
+[hiddenAction_rideOut]
+autoTrigger: if memory.riding > 0 and not self.hasParent() and memory.truck != nullUnit and memory.truck.hp > 0
+setUnitMemory: riding = 0
+
+# with the RPG he can hit aircraft
+
+[hiddenAction_shotPose]
+buildSpeed: 0s
+setUnitMemory: shotTime = self.timeAlive()
+
+# All weapons but the flamethrower only shoot while he stands. On an attack move, attack or guard order he has to
+# stop by himself: [turret_spot] and [turret_spotAir] fire a blank as soon as somebody is in range (no damage,
+# nothing to see), that makes him stand still, and only then the weapon shoots. memory.push < 0.7 in the weapons
+# = he really stands. A normal move order gets him out of there at once
+
+[hiddenAction_seen]
+buildSpeed: 0s
+setUnitMemory: seenTime = self.timeAlive()
+
+[hiddenAction_standStill]
+autoTrigger: if not self.hasParent() and memory.seenTime > 0 and (self.timeAlive() - memory.seenTime) < 0.5 and (memory.holdEnd - self.timeAlive()) < 0.1 and (self.hasActiveWaypoint(type='attackMove') or self.hasActiveWaypoint(type='attack') or self.hasActiveWaypoint(type='guard'))
+autoTriggerCheckRate: every4Frames
+setUnitMemory: holdEnd = max(memory.holdEnd, self.timeAlive()) + 0.3
+alsoQueueAction: hold
+
+# the next one is queued shortly before this one ends, so he doesn't creep forward in between
+
+[hiddenAction_hold]
+buildSpeed: 0.3s
+highPriorityQueue: true
+allowMultipleInQueue: true
+canPlayerCancel: false
+whenBuilding_cannotMove: true
+
+[attack]
+canAttack: true
+# not at what nobody of his side sees (all-units.template, SEEN OR NOT)
+canOnlyAttackUnitsWithoutTags: avr_unseen
+canAttackFlyingUnits: false
+canAttackLandUnits: true
+canAttackUnderwaterUnits: false
+turretMultiTargeting: false
+
+[turret_body]
+x: 0
+y: 0
+canShoot: false
+invisible: true
+turnSpeed: 8
+turnSpeedAcceleration: 2
+
+[turret_pistol]
+attachedTo: body
+x: 0
+y: 0
+barrelX: 1.3
+barrelY: 22.7
+barrelHeight: 12.4
+invisible: true
+turnSpeed: 8
+limitingAngle: 25
+canAttackFlyingUnits: false
+canAttackCondition: if not self.hasParent() and not self.tags(includes='avr_stunned') and (not self.isMoving() or ((self.hasActiveWaypoint(type='attackMove') or self.hasActiveWaypoint(type='attack') or self.hasActiveWaypoint(type='guard')) and memory.push < 0.7))
+projectile: bullet
+canOnlyAttackUnitsWithoutTags: avr_unseen
+delay: 1s
+shoot_sound: pistol.wav
+shoot_sound_vol: 0.45
+shoot_flame: CUSTOM:muzzle, CUSTOM:muzzleGlow
+shoot_light: #FFE0A0
+onShoot_triggerActions: shotPose
+
+[turret_spot]
+attachedTo: body
+x: 0
+y: 0
+barrelY: 12
+barrelHeight: 7
+invisible: true
+turnSpeed: 8
+limitingAngle: 25
+showRangeUIGuide: false
+canAttackFlyingUnits: false
+canAttackCondition: if not self.hasParent() and not self.tags(includes='avr_stunned') and (self.hasActiveWaypoint(type='attackMove') or self.hasActiveWaypoint(type='attack') or self.hasActiveWaypoint(type='guard'))
+projectile: blank
+canOnlyAttackUnitsWithoutTags: avr_unseen
+delay: 18
+onShoot_triggerActions: seen
+
+[projectile_blank]
+instant: true
+invisible: true
+life: 1
+speed: 1
+directDamage: 0
+deflectionPower: -1
+hitSound: false
+explodeEffect: NONE
+
+[projectile_bullet]
+shieldDamageMultiplier: 0.5
+buildingDamageMultiplier: 0.6
+life: 60
+speed: 26
+image: bullet_long.png
+drawSize: 1
+hitSound: false
+explodeEffect: CUSTOM:hitSpark*2, CUSTOM:hitDust
+
+#=====================================================================
+# HOW HE MOVES: arm 1 carries everything above the belt and the coat, arm 2 never moves
+#=====================================================================
+[arm_1]
+x: 0
+y: 0
+image_end: blank.png
+drawOverBody: false
+lockMovement: true
+targetHeightRelative: true
+
+[arm_2]
+x: 0
+y: 0
+image_end: blank.png
+drawOverBody: false
+lockMovement: true
+targetHeightRelative: true
+
+[animation_walk]
+onActions: move
+blendIn: 0.1s
+blendOut: 0.15s
+arm1_0s: {x:0, y:0, height:0, dir:0}
+arm1_0.16s: {x:0, y:0, height:0, dir:5}
+arm1_0.32s: {x:0, y:0, height:0, dir:0}
+arm1_0.48s: {x:0, y:0, height:0, dir:-5}
+arm1_0.64s: {x:0, y:0, height:0, dir:0}
+
+[animation_breathe]
+onActions: idle
+blendIn: 0.2s
+blendOut: 0.15s
+arm1_0s: {x:0, y:0, height:0, dir:0}
+arm1_1.1s: {x:0, y:0, height:0.6, dir:0}
+arm1_2.2s: {x:0, y:0, height:0, dir:0}
+
+[decal_legsOutline]
+onlyWhileAlive: true
+order: 1
+imageStack: ROOT:humans/rebel/anim/legs_outline_00.png, ROOT:humans/rebel/anim/legs_outline_01.png, ROOT:humans/rebel/anim/legs_outline_02.png, ROOT:humans/rebel/anim/legs_outline_03.png, ROOT:humans/rebel/anim/legs_outline_04.png, ROOT:humans/rebel/anim/legs_outline_05.png, ROOT:humans/rebel/anim/legs_outline_06.png
+frame_width: 30
+frame_height: 58
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 2.4
+hOffset: -9
+teamColors: false
+isVisible: if not self.hasParent()
+
+[decal_legs]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: -9.8
+imageStack: ROOT:humans/rebel/anim/legs_00.png
+
+[decal_legs_z1]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: -8.6
+imageStack: ROOT:humans/rebel/anim/legs_01.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z2]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: -7.4
+imageStack: ROOT:humans/rebel/anim/legs_02.png
+onlyWithZoomLevelOrMore: 0.25
+
+[decal_legs_z3]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: -6.2
+imageStack: ROOT:humans/rebel/anim/legs_03.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z4]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: -5
+imageStack: ROOT:humans/rebel/anim/legs_04.png
+
+[decal_legs_z5]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: -3.8
+imageStack: ROOT:humans/rebel/anim/legs_05.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z6]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: -2.6
+imageStack: ROOT:humans/rebel/anim/legs_06.png
+onlyWithZoomLevelOrMore: 0.25
+
+[decal_legs_z7]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: -1.4
+imageStack: ROOT:humans/rebel/anim/legs_07.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z8]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: -0.2
+imageStack: ROOT:humans/rebel/anim/legs_08.png
+
+[decal_legs_z9]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 1
+imageStack: ROOT:humans/rebel/anim/legs_09.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z10]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 2.2
+imageStack: ROOT:humans/rebel/anim/legs_10.png
+onlyWithZoomLevelOrMore: 0.25
+
+[decal_legs_z11]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 3.4
+imageStack: ROOT:humans/rebel/anim/legs_11.png
+onlyWithZoomLevelOrMore: 0.5
+
+[decal_legs_z12]
+onlyWhileAlive: true
+order: 2.0
+frame_width: 28
+frame_height: 56
+frame: select(self.isMoving(), min(15, int(memory.walk)), select((memory.walk % 8) >= 0.5, 17 + min(15, int(memory.walk)), 16))
+imageScale: 0.5
+stack_hOffset: 1.2
+teamColors: false
+isVisible: if not self.hasParent()
+hOffset: 4.6
+imageStack: ROOT:humans/rebel/anim/legs_12.png, ROOT:humans/rebel/anim/legs_13.png
+
+[effect_muzzle]
+image: impact.png
+life: 5
+attachedToUnit: false
+fadeOut: true
+color: #FFFFFF
+scaleFrom: 0.16
+scaleTo: 0.1
+alpha: 1
+drawUnderUnits: false
+dirOffsetRandom: 180
+
+[effect_muzzleGlow]
+image: SHARED:light_50.png
+life: 7
+attachedToUnit: false
+fadeOut: true
+color: #FFC060
+scaleFrom: 0.5
+scaleTo: 0.2
+alpha: 0.7
+drawUnderUnits: false
+
+[effect_hitSpark]
+image: SHARED:spark.png
+life: 12
+attachedToUnit: false
+fadeOut: true
+color: #FFD890
+scaleFrom: 0.5
+scaleTo: 0.2
+alpha: 0.9
+drawUnderUnits: false
+xSpeedRelativeRandom: 0.8
+ySpeedRelativeRandom: 0.8
+priority: verylow
+
+[effect_hitDust]
+image: smoke.png
+life: 22
+attachedToUnit: false
+fadeOut: true
+color: #C8B490
+scaleFrom: 0.08
+scaleTo: 0.25
+alpha: 0.35
+drawUnderUnits: false
+dirOffsetRandom: 180
+priority: verylow
+createWhenZoomedOut: false
+
+[effect_hitDustLow]
+@copyFromSection: effect_hitDust
+hOffset: -10
+
+#---------------------- the ring that shows who is selected: around the feet
+[decal_avrRingOwn]
+order: 0.1
+layer: beforeBody
+image: ROOT:emblems/select/own.png
+imageScale: 0.4
+yOffsetAbsolute: 10
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhenSelectedByOwnPlayer: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if not self.hasParent()
+
+[decal_avrRingEnemy]
+order: 0.1
+layer: beforeBody
+image: ROOT:emblems/select/enemy.png
+imageScale: 0.4
+yOffsetAbsolute: 10
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhenSelectedByEnemyPlayer: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if not self.hasParent()
+
+[decal_avrRingAlly]
+order: 0.1
+layer: beforeBody
+image: ROOT:emblems/select/ally.png
+imageScale: 0.4
+yOffsetAbsolute: 10
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhenSelectedByAllyNotOwnPlayer: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if not self.hasParent()

@@ -3,6 +3,18 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.10.0 (31 December 2026)
+
+### Added
+- **Koshu**: the Headquarters, the Command Center, the Barracks, the Garage and the Drone Manufactory can pack up into a lorry, drive away and go up again somewhere else. Packing and putting up take 6 seconds each and cost nothing. The lorry has half the health of the building. Add-ons stay behind.
+- **Command Center**, an upgrade of the Headquarters (1500 credits, 50 Spoils). All commanders are ordered here now, 250 Spoils each, one of each kind at a time.
+- **Drone Commander**: as long as he lives, drones are made 30% faster and do 20% more damage.
+- **Tank Commander**: vehicles within 300 around him are 10% faster, reach 5% further and have 5 more armour.
+- **Temirtau**, a new map for 2 players: a steel town after the war.
+
+### Changed
+- The Commissar is ordered at the Command Center, not at the Headquarters any more.
+
 ## 0.9.0 (31 December 2026)
 
 ### Added

@@ -243,7 +243,7 @@ alsoTriggerAction: avrStunReset
 [hiddenAction_avrStunReset]
 buildSpeed: 0s
 resetUnitStats: true
-temporarilyRemoveTags: avr_stunned, avr_hasShields, avr_hasDamage, avr_hasArmour, avr_hasSpeed, avr_hasHeat, avr_hasBurn, avr_hasGun, avr_marchOn, avr_standOn, avr_generalOn, avr_generalSpeed, avr_slowed, avr_gravOn, avr_gammaOn
+temporarilyRemoveTags: avr_stunned, avr_hasShields, avr_hasDamage, avr_hasArmour, avr_hasSpeed, avr_hasHeat, avr_hasBurn, avr_hasGun, avr_marchOn, avr_standOn, avr_generalOn, avr_generalSpeed, avr_slowed, avr_gravOn, avr_gammaOn, avr_droneBoost, avr_tankReach, avr_tankArmour
 
 # lightning crawling over it
 [decal_avrStunArcs]

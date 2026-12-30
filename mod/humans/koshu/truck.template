@@ -1,0 +1,235 @@
+# =====================================================================
+#  THE LORRY OF KOSHU - what truck_hq.ini, truck_command.ini, truck_barracks.ini, truck_garage.ini and truck_drones.ini share
+#
+#  Its button is a building (here_*.ini) that the player puts down like any other. It never gets built: as soon as the lorry is there it jumps to
+#  the middle of the place, turns to the north and becomes the real building (koshuBuilding) with flag 18, see pack.template.
+#  Tag avr_koshu: takes no supply (humans/shared/supply.template).
+# =====================================================================
+[core]
+class: CustomUnitMetadata
+price: 0
+techLevel: 1
+mass: 9000
+radius: 24
+displayRadius: 40
+uiTargetRadius: 46
+transportSlotsNeeded: 99
+fogOfWarSightRange: 15
+numBitsOnDeath: 26
+isBio: false
+showInEditor: false
+autoTriggerCooldownTime: 0.1s
+tags: avr_human, avr_vehicle, avr_koshu
+# THE GAME'S RULE FOR DEFEAT: a player without anything that can build has lost. This one counts as a builder
+isBuilder: true
+nanoRange: 0
+canRepairBuildings: false
+canRepairUnits: false
+autoRepair: false
+@global koshuBuilding: avr_barracks
+
+[hiddenAction_koshuThere]
+autoTrigger: if self.hasActiveWaypoint(type='build') and self.activeWaypointTarget != nullUnit and distanceBetween(self, self.activeWaypointTarget) < 45 and self.queueSize(withActionTag='avr_koshuUnpack') < 1 and not self.tags(includes='avr_stunned') and self.activeWaypointTarget.getAsMarker.nearestUnit(withinRange=50, withTag='avr_building', relation='any') == nullUnit
+autoTriggerCheckRate: everyFrame
+teleportTo: self.activeWaypointTarget
+alsoQueueAction: koshuUnpack
+
+[hiddenAction_koshuUnpack]
+tags: avr_koshuUnpack
+buildSpeed: 0.3s
+highPriorityQueue: true
+allowMultipleInQueue: false
+canPlayerCancel: false
+whenBuilding_cannotMove: true
+whenBuilding_rotateTo: 270
+whenBuilding_rotateTo_waitTillRotated: true
+clearAllWaypoints: true
+addResources: setFlag=18
+convertTo: ${koshuBuilding}
+
+[graphics]
+image: ROOT:humans/koshu/blank.png
+image_wreak: NONE
+image_turret: NONE
+image_shadow: ROOT:humans/koshu/shadow.png
+shadowOffsetX: 1
+shadowOffsetY: 6
+dustEffect: true
+dustEffectReverse: true
+showQueueBar: false
+
+[ai]
+useAsBuilder: false
+useAsAttacker: false
+
+[movement]
+movementType: LAND
+moveSpeed: 1.25
+moveAccelerationSpeed: 0.04
+moveDecelerationSpeed: 0.08
+maxTurnSpeed: 2.2
+turnAcceleration: 0.16
+reverseSpeedPercentage: 0.6
+
+[attack]
+canAttack: false
+canAttackFlyingUnits: false
+canAttackLandUnits: false
+canAttackUnderwaterUnits: false
+maxAttackRange: 0
+
+#---------------------- pictures: wheels, lorry. The cargo is in the files of the lorries
+[decal_wheelsOutline]
+onlyWhileAlive: true
+order: 1
+imageStack: ROOT:humans/koshu/anim/wheels_o_00.png, ROOT:humans/koshu/anim/wheels_o_01.png, ROOT:humans/koshu/anim/wheels_o_01.png, ROOT:humans/koshu/anim/wheels_o_03.png
+frame_width: 62
+frame_height: 120
+frame: select(self.isMoving(), int(self.timeAlive() * 14) % 3, 0)
+imageScale: 0.5
+stack_hOffset: 2.4
+hOffset: 1.2
+teamColors: false
+
+[decal_wheels0]
+onlyWhileAlive: true
+order: 2
+imageStack: ROOT:humans/koshu/anim/wheels_00.png, ROOT:humans/koshu/anim/wheels_01.png, ROOT:humans/koshu/anim/wheels_02.png, ROOT:humans/koshu/anim/wheels_03.png, ROOT:humans/koshu/anim/wheels_04.png, ROOT:humans/koshu/anim/wheels_05.png, ROOT:humans/koshu/anim/wheels_06.png, ROOT:humans/koshu/anim/wheels_07.png
+frame_width: 58
+frame_height: 116
+frame: select(self.isMoving(), int(self.timeAlive() * 14) % 3, 0)
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 0.6
+teamColors: false
+
+[decal_bodyOutline]
+onlyWhileAlive: true
+order: 1.1
+imageStack: ROOT:humans/koshu/anim/body_o_00.png, ROOT:humans/koshu/anim/body_o_01.png, ROOT:humans/koshu/anim/body_o_02.png, ROOT:humans/koshu/anim/body_o_03.png, ROOT:humans/koshu/anim/body_o_04.png, ROOT:humans/koshu/anim/body_o_05.png, ROOT:humans/koshu/anim/body_o_06.png, ROOT:humans/koshu/anim/body_o_07.png, ROOT:humans/koshu/anim/body_o_08.png
+frame_width: 68
+frame_height: 154
+frame: 0
+imageScale: 0.5
+stack_hOffset: 2.4
+hOffset: 4.8
+teamColors: false
+yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)
+
+[decal_body0]
+onlyWhileAlive: true
+order: 2.1
+imageStack: ROOT:humans/koshu/anim/body_03.png, ROOT:humans/koshu/anim/body_04.png, ROOT:humans/koshu/anim/body_05.png, ROOT:humans/koshu/anim/body_06.png
+frame_width: 60
+frame_height: 148
+frame: 0
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 4.2
+teamColors: false
+yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)
+
+[decal_body1]
+onlyWhileAlive: true
+order: 2.12
+imageStack: ROOT:humans/koshu/anim/body_07_p.png, ROOT:humans/koshu/anim/body_08_p.png, ROOT:humans/koshu/anim/body_09_p.png
+frame_width: 60
+frame_height: 144
+frame: 0
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 9
+teamColors: false
+yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)
+
+[decal_body1Team0]
+yOffsetRelative: -7
+onlyWhileAlive: true
+order: 2.1204
+imageStack: ROOT:humans/koshu/anim/body_07_t_km1_27_54x112.png, ROOT:humans/koshu/anim/body_08_t_km1_27_54x112.png, ROOT:humans/koshu/anim/body_09_t_km1_27_54x112.png
+frame_width: 54
+frame_height: 112
+frame: 0
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 9
+teamColors: true
+yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)
+
+[decal_body1Part1]
+onlyWhileAlive: true
+order: 2.1208
+imageStack: ROOT:humans/koshu/anim/body_10_p.png
+frame_width: 60
+frame_height: 144
+frame: 0
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 12.6
+teamColors: false
+yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)
+
+[decal_body1Team1]
+onlyWhileAlive: true
+order: 2.1212
+imageStack: ROOT:humans/koshu/anim/body_10_t.png
+frame_width: 48
+frame_height: 138
+frame: 0
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 12.6
+teamColors: true
+yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)
+
+[decal_body2]
+onlyWhileAlive: true
+order: 2.14
+imageStack: ROOT:humans/koshu/anim/body_11.png, ROOT:humans/koshu/anim/body_12.png, ROOT:humans/koshu/anim/body_13.png, ROOT:humans/koshu/anim/body_14.png, ROOT:humans/koshu/anim/body_15.png, ROOT:humans/koshu/anim/body_16.png
+frame_width: 66
+frame_height: 142
+frame: 0
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 13.8
+teamColors: false
+yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)
+
+[decal_body3]
+onlyWhileAlive: true
+order: 2.16
+imageStack: ROOT:humans/koshu/anim/body_17_p.png
+frame_width: 44
+frame_height: 88
+frame: 0
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 21
+teamColors: false
+yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)
+
+[decal_body3Team0]
+onlyWhileAlive: true
+order: 2.1604
+imageStack: ROOT:humans/koshu/anim/body_17_t.png
+frame_width: 12
+frame_height: 88
+frame: 0
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 21
+teamColors: true
+yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)
+
+[decal_body4]
+onlyWhileAlive: true
+order: 2.18
+imageStack: ROOT:humans/koshu/anim/body_18.png, ROOT:humans/koshu/anim/body_19.png, ROOT:humans/koshu/anim/body_20.png
+frame_width: 44
+frame_height: 40
+frame: 0
+imageScale: 0.5
+stack_hOffset: 1.2
+hOffset: 22.2
+teamColors: false
+yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)

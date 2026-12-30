@@ -1,0 +1,17 @@
+# =====================================================================
+#  copyFrom of the drones: more damage as long as their side has a Drone Commander (drone_commander.ini). droneDamage: 0.2 = 20% more
+# =====================================================================
+[core]
+@global droneDamage: 0.2
+
+[hiddenAction_avrDroneBoostOn]
+autoTrigger: if not self.tags(includes='avr_droneBoost') and not self.tags(includes='avr_stunned') and self.numberOfUnitsInTeam(greaterThan=0, withTag='avr_droneCommander')
+autoTriggerCheckRate: every4Frames
+setUnitStats: shootDamageMultiplier=${1 + droneDamage}
+temporarilyAddTags: avr_droneBoost
+
+[hiddenAction_avrDroneBoostOff]
+autoTrigger: if self.tags(includes='avr_droneBoost') and not self.tags(includes='avr_stunned') and not self.numberOfUnitsInTeam(greaterThan=0, withTag='avr_droneCommander')
+autoTriggerCheckRate: every8Frames
+setUnitStats: shootDamageMultiplier=1
+temporarilyRemoveTags: avr_droneBoost

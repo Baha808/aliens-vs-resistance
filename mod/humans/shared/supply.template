@@ -106,7 +106,7 @@ temporarilyRemoveTags: avr_h64
 
 [hiddenAction_avrSupplyUsed]
 buildSpeed: 0s
-setUnitMemory: supMax = ${supplyCap}, supUsed = self.numberOfUnitsInTeam(withTag='avr_infantry') + self.numberOfUnitsInTeam(withTag='avr_airDrone') + ((2 * self.numberOfUnitsInTeam(withTag='avr_vehicle')) - self.numberOfUnitsInTeam(withTag='avr_light')) + (1 * self.numberOfUnitsInTeam(withTag='avr_h1')) + (2 * self.numberOfUnitsInTeam(withTag='avr_h2')) + (4 * self.numberOfUnitsInTeam(withTag='avr_h4')) + (8 * self.numberOfUnitsInTeam(withTag='avr_h8')) + (16 * self.numberOfUnitsInTeam(withTag='avr_h16')) + (32 * self.numberOfUnitsInTeam(withTag='avr_h32')) + (64 * self.numberOfUnitsInTeam(withTag='avr_h64'))
+setUnitMemory: supMax = ${supplyCap}, supUsed = self.numberOfUnitsInTeam(withTag='avr_infantry') + self.numberOfUnitsInTeam(withTag='avr_airDrone') + ((2 * (self.numberOfUnitsInTeam(withTag='avr_vehicle') - self.numberOfUnitsInTeam(withTag='avr_koshu'))) - self.numberOfUnitsInTeam(withTag='avr_light')) + (1 * self.numberOfUnitsInTeam(withTag='avr_h1')) + (2 * self.numberOfUnitsInTeam(withTag='avr_h2')) + (4 * self.numberOfUnitsInTeam(withTag='avr_h4')) + (8 * self.numberOfUnitsInTeam(withTag='avr_h8')) + (16 * self.numberOfUnitsInTeam(withTag='avr_h16')) + (32 * self.numberOfUnitsInTeam(withTag='avr_h32')) + (64 * self.numberOfUnitsInTeam(withTag='avr_h64'))
 
 [hiddenAction_avrSupplyFree]
 buildSpeed: 0s

@@ -93,31 +93,19 @@ iconImage: ROOT:emblems/authority.png
 displayNameHideWhenIconShownInText: true
 displayNameHideWhenIconShownInHUD: true
 
-# The Resistance has credits (supply crates, strategic_point) and Radicalization (fist), it comes from killed aliens (aliens/scrap/radical.template) and from every strategic point they hold (strategic_point/supply_point.ini)
+# The Resistance has credits (supply crates, strategic_point) and Spoils (fist with a piece of alien armour, its old name in the files: avr_radical).
+# Spoils come from killed aliens (aliens/scrap/radical.template), from their scrap when a Field Engineer takes it apart (aliens/scrap/scrap.template)
+# and from every strategic point they hold (strategic_point/supply_point.ini). They pay for commanders, Batyrs, Snipers, Medics and better weapons
 [global_resource_avr_radical]
-displayName: Radicalization
-displayName_ru: Радикализация
-displayName_kk: Радикалдану
-displayNameShort: Radicalization
-displayNameShort_ru: Радикализация
-displayNameShort_kk: Радикалдану
-displayColor: #FF7A5C
+displayName: Spoils
+displayName_ru: Добыча
+displayName_kk: Олжа
+displayNameShort: Spoils
+displayNameShort_ru: Добыча
+displayNameShort_kk: Олжа
+displayColor: #FF9A78
 displayRoundedDown: true
-iconImage: ROOT:emblems/radicalization.png
-displayNameHideWhenIconShownInText: true
-displayNameHideWhenIconShownInHUD: true
-
-# Scrap comes from dead alien units (aliens/scrap), it pays for alien guns on vehicles
-[global_resource_avr_scrap]
-displayName: Scrap
-displayName_ru: Лом
-displayName_kk: Темір-терсек
-displayNameShort: Scrap
-displayNameShort_ru: Лом
-displayNameShort_kk: Темір-терсек
-displayColor: #C9B8F0
-displayRoundedDown: true
-iconImage: ROOT:emblems/scrap.png
+iconImage: ROOT:emblems/spoils.png
 displayNameHideWhenIconShownInText: true
 displayNameHideWhenIconShownInHUD: true
 
@@ -177,6 +165,11 @@ displayRoundedDown: true
 # keep this the same as stunGrenadeRadius in enforcer.ini
 @global stunGrenadeRange: 100
 @global stunTime: 3
+# Revelation of the Inquisitor: how far around the spot, how long
+@global revealRange: 220
+@global revealTime: 20
+@memory avrRevealEnd: float
+@memory avrRevealSpot: unit
 @memory avrStunEnd: float
 @memory avrKeepShield: float
 # the same for the health a Sarbaz has from a General (humans/commissar/orders.template)
@@ -361,6 +354,33 @@ alwaysStartDirAtZero: true
 onlyWhileAlive: true
 onlyOnNonPreview: true
 isVisible: if memory.avrSlowEnd > self.timeAlive() and memory.avrSlowEnd > 0
+
+#=====================================================================
+# REVEALED (Revelation of the Inquisitor, aliens/inquisitor) - an enemy avr_revealPulse was closer than revealRange. The unit puts a small invisible eye
+# of that enemy on itself (aliens/inquisitor/eye.ini), it follows it for revealTime seconds and sees only what is right next to it.
+#=====================================================================
+[hiddenAction_avrRevealHit]
+autoTrigger: if memory.avrRevealEnd < (self.timeAlive() + ${revealTime} - 2) and self.numberOfUnitsInEnemyTeam(withinRange=${revealRange}, greaterThan=0, withTag='avr_revealPulse') and (self.tags(includes='avr_infantry') or self.tags(includes='avr_vehicle') or self.tags(includes='avr_mech') or self.tags(includes='avr_flyer')) and self.nearestUnit(withinRange=${revealRange}, withTag='avr_revealPulse', relation='enemy') != nullUnit
+autoTriggerCheckRate: every4Frames
+setUnitMemory: avrRevealEnd = self.timeAlive() + ${revealTime}, avrRevealSpot = createMarker(x=self.x, y=self.y, teamId=self.nearestUnit(withinRange=${revealRange}, withTag='avr_revealPulse', relation='enemy').teamId)
+alsoTriggerAction: avrRevealEye
+
+[hiddenAction_avrRevealEye]
+buildSpeed: 0s
+spawnUnits: avr_revealEye(spawnSource=memory.avrRevealSpot)
+
+[decal_avrRevealed]
+order: 71
+layer: onTop
+image: ROOT:aliens/inquisitor/mark.png
+yOffsetAbsolute: 0 - select(self.tags(includes='avr_mech'), 72, 44)
+alpha: 0.9
+teamColors: false
+alwaysStartDirAtZero: true
+onlyTeam: enemy
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if memory.avrRevealEnd > 0 and memory.avrRevealEnd > self.timeAlive()
 
 #=====================================================================
 # MELTED ARMOUR (Executor laser) - a unit that gets damage from a projectile with  tags: avr_melt

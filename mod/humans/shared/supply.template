@@ -31,7 +31,7 @@
 [hiddenAction_avrSupplyCount]
 autoTrigger: if not self.isOnNeutralTeam() and self.completed()
 autoTriggerCheckRate: every8Frames
-setUnitMemory: supOrd = min(127, ${orderSupply} * (self.queueSize(withActionTag='avr_order') + select(self.hasFlag(id=1), 1, 0) + select(self.hasFlag(id=2), 1, 0) + select(self.hasFlag(id=3), 1, 0) + select(self.hasFlag(id=4), 1, 0) + select(self.hasFlag(id=5), 1, 0)) - (self.queueSize(withActionTag='avr_orderLight') + select(self.hasFlag(id=${lightDoor}), 1, 0)))
+setUnitMemory: supOrd = min(127, ${orderSupply} * (self.queueSize(withActionTag='avr_order') + select(self.hasFlag(id=1), 1, 0) + select(self.hasFlag(id=2), 1, 0) + select(self.hasFlag(id=3), 1, 0) + select(self.hasFlag(id=4), 1, 0) + select(self.hasFlag(id=5), 1, 0) + select(self.hasFlag(id=6), 1, 0)) - (self.queueSize(withActionTag='avr_orderLight') + select(self.hasFlag(id=${lightDoor}), 1, 0)))
 alsoTriggerAction: avrH1On, avrH1Off, avrH2On, avrH2Off, avrH4On, avrH4Off, avrH8On, avrH8Off, avrH16On, avrH16Off, avrH32On, avrH32Off, avrH64On, avrH64Off, avrSupplyUsed, avrSupplyFree, avrSupplySame, avrSupplyDiffers, avrSupplySet
 
 [hiddenAction_avrH1On]

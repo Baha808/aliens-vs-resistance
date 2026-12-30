@@ -34,14 +34,30 @@
 @global generalHp: 50
 @global generalSpeed: 0.2
 @global generalDamage: 0.15
+# what one packet of a Medic gives back, 4 packets a second
+@global healStep: 3
 
 @memory marchEnd: float
 @memory standEnd: float
 # 1 = he has the health of the General
 @memory avrGeneral: float
 
-# With several kinds of people selected the game shows the buttons of all of them, as long as everybody has this tag
-showActionsWithMixedSelectionIfOtherUnitsHaveTag: avr_infantry
+#---------------------- hurt: the Medic looks for the tag avr_hurt and sends avr_heal, healStep health every time (humans/medic/medic.ini)
+[hiddenAction_avrHurtOn]
+autoTrigger: if not self.tags(includes='avr_hurt') and self.hp >= 1 and self.hp < (self.maxHp - 1)
+autoTriggerCheckRate: every8Frames
+temporarilyAddTags: avr_hurt
+
+[hiddenAction_avrHurtOff]
+autoTrigger: if self.tags(includes='avr_hurt') and self.hp >= self.maxHp
+autoTriggerCheckRate: every8Frames
+temporarilyRemoveTags: avr_hurt
+
+[hiddenAction_avrHealed]
+autoTriggerOnEvent: newMessage(withTag='avr_heal')
+requireConditional: if self.hp >= 1
+setResourcesWithLogic: hp = min(self.maxHp, self.hp + ${healStep})
+spawnEffects: CUSTOM:avrHealPlus
 
 #---------------------- Forced March
 [hiddenAction_avrMarchGo]
@@ -200,4 +216,21 @@ ySpeedRelativeRandom: 0.4
 dirOffsetRandom: 180
 drawUnderUnits: true
 priority: verylow
+createWhenZoomedOut: false
+
+[effect_avrHealPlus]
+image: ROOT:humans/medic/plus.png
+life: 34
+attachedToUnit: false
+fadeOut: true
+fadeInTime: 4
+scaleFrom: 0.8
+scaleTo: 0.55
+alpha: 0.9
+hOffset: 26
+hSpeed: 0.35
+xOffsetAbsoluteRandom: 9
+alwaysStartDirAtZero: true
+drawUnderUnits: false
+priority: low
 createWhenZoomedOut: false

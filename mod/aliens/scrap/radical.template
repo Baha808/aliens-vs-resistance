@@ -1,11 +1,11 @@
 # =====================================================================
-#  RADICALIZATION FOR DEAD ALIENS - shared by radical_mid.ini, radical_big.ini, radical_huge.ini
+#  SPOILS FOR DEAD ALIENS - shared by radical_mid.ini, radical_big.ini, radical_huge.ini
 #
 #  A dying alien unit leaves this behind for a moment (unitsSpawnedOnDeath in its file, setToTeamOfLastAttacker): nobody
 #  can see it, and it belongs to the player who hit the alien last. If that is the Resistance, it gives the player
-#  Radicalization and shows the fist. It works too when the killer is already dead, like a Shahed drone.
+#  Spoils and shows the emblem. It works too when the killer is already dead, like a Shahed drone.
 #
-#  EASY TO TUNE: amount in the three files (the number in the picture radical_plus_....png has to fit)
+#  EASY TO TUNE: amount in the three files (the number in the picture spoils_plus_....png has to fit)
 # =====================================================================
 
 [core]

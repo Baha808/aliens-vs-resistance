@@ -29,10 +29,11 @@ Units: Orbiter, Abductor, Enforcer, Gendarme, Peacekeeper, Executor, Inquisitor,
 ### Resistance
 Cheap fighters, trucks and tanks made of junk, and drones. They collect scrap from dead aliens and turn it against them.
 
+![Sniper and Medic](pictures/sniper_and_medic.png)
 ![Sarmat](pictures/sarmat.jpg)
 ![Aspan](pictures/aspan.jpg)
 
-Units: Field Engineer, Sarbaz, Ulan, Batyr, Commissar, General, Shahed drones, Sarmat, Kipchak, Naiman, Aspan, Oghuz.
+Units: Field Engineer, Sarbaz, Ulan, Batyr, Sniper, Medic, Commissar, General, Shahed drones, Sarmat, Kipchak, Naiman, Aspan, Oghuz.
 
 ## Maps
 

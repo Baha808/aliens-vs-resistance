@@ -16,6 +16,7 @@ buildSpeed: 10s
 mass: 600
 radius: 9
 displayRadius: 12
+uiTargetRadius: 19
 isBio: false
 softCollisionOnAll: 5
 transportSlotsNeeded: 1
@@ -25,6 +26,9 @@ fogOfWarSightRange: 18
 @global rideHurt: 50
 @global rankNo: 0
 autoTriggerCooldownTime: 0.2s
+# Selected together with Sarbazes the game still shows the buttons of both. Only for them: it also takes everybody who is linked like this for the same
+# kind of unit when the player double-clicks one, so the Sarbazes, Ulans, Engineers and so on must not have this line
+showActionsWithMixedSelectionIfOtherUnitsHaveTag: avr_rebel
 explodeOnDeath: false
 hideScorchMark: true
 numBitsOnDeath: 0

@@ -3,6 +3,36 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.7.0 (31 December 2026)
+
+Mostly feedback from the first games with friends.
+
+### Added
+- **Training Camp**, a second add-on for the Barracks. It unlocks two new units:
+  - **Sniper** (1000 credits, 50 Spoils): weak normal shots, but his ability Sniper Shot does 300 damage and ignores armour. He can also hit aircraft.
+  - **Medic** (600 credits, 25 Spoils): heals infantry close to him.
+- **Spoils**, one resource instead of scrap and radicalization. It comes from killed aliens, from their scrap and from strategic points.
+- **Revelation**, a new ability of the Inquisitor: shows the enemy units around a spot for 20 seconds, even camouflaged ones.
+- Plasma Generators defend themselves with lightning against ground units.
+- Weapons are fetched with one button: the Sarbaz runs to the Armory or the Drone Manufactory and comes back. The Sarmat does the same for its guns.
+
+### Changed
+- A Sarbaz with a flamethrower is a unit of its own, with its own description.
+- New descriptions for all units: what they are good against and what beats them.
+- Large Plasma Generator: +16 income instead of +32, and the upgrade costs 2000 instead of 8000. On critical locations +32 instead of +64.
+- Field Engineers get +2 income from a crate instead of +4, on critical locations +4 instead of +8.
+- Crates and large generators last twice as long, so a point still holds the same amount.
+- The Hangar is now called **Garage**, its add-on that was called Garage is the **Workshop**.
+- Units are easier to click.
+
+### Removed
+- The RPG launcher and the sniper rifle of the Sarbaz.
+
+### Fixed
+- Double-clicking one infantry unit selected all infantry.
+- Builder drones couldn't leave or return while the Orbiter was docked.
+- The Recon Drone appeared under the Peacekeeper, where it was hard to click.
+
 ## 0.6.0 (28 December 2026)
 
 ### Added

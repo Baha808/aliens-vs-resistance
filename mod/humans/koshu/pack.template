@@ -1,7 +1,7 @@
 # =====================================================================
 #  KOSHU - copyFrom of every building that can move (Headquarters, Command Center, Barracks, Garage, Drone Manufactory)
 #
-#  [action_koshu] packs it for koshuTime seconds (memory.koshu 0 - 1, the tent sinks), then the building turns into its lorry (truck_*.ini,
+#  [action_koshu] packs it for koshuTime seconds (memory.koshu 0 - 1, pack.png: the tent is taken down piece by piece), then the building turns into its lorry (truck_*.ini,
 #  truck.template). The lorry turns back into the building with flag 18, that says: just arrived, put up the tent again (memory.koshu 1 - 0).
 #  Each building sets koshuTruck itself and counts memory.koshu in its own updateUnitMemory.
 # =====================================================================
@@ -57,7 +57,7 @@ canPlayerCancel: false
 
 [hiddenAction_koshuWork]
 autoTrigger: if memory.koshu > 0.05 and memory.koshu < 0.95 and int(self.timeAlive() * 5) % 3 == 0
-spawnEffects: CUSTOM:koshuDust*2
+spawnEffects: CUSTOM:koshuDust
 
 [effect_koshuDust]
 image: ROOT:humans/shahed/smoke.png

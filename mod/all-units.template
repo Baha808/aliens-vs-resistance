@@ -655,6 +655,64 @@ requireConditional: if self.shield >= ${core.maxShield} * select(self.tags(inclu
 temporarilyRemoveTags: avr_lowShield
 
 #=====================================================================
+# DOME of the shield drone of the Judge (aliens/judge/shield_drone.ini): every unit of its side within domeRange whose shield isn't full
+# gets domeStep shield every half second. Several drones don't add up. The picture of the drone is made for 200
+#=====================================================================
+[core]
+@global domeRange: 200
+@global domeStep: 25
+@memory avrDomeNext: float
+
+[hiddenAction_avrDome]
+autoTrigger: if self.tags(includes='avr_lowShield') and memory.avrDomeNext <= self.timeAlive() and self.numberOfUnitsInTeam(withinRange=${domeRange}, greaterThan=0, withTag='avr_shieldDrone')
+autoTriggerCheckRate: every8Frames
+setUnitMemory: avrDomeNext = self.timeAlive() + 0.5
+setResourcesWithLogic: shield = max(self.shield, min(${core.maxShield} * select(self.tags(includes='avr_hasShields'), ${1 + upShields}, 1), self.shield + ${domeStep}))
+
+#=====================================================================
+# JAIL: the jailer drone of the Judge (aliens/judge/jailer.ini) sends the message avr_jail. The unit changes the side for jailTime seconds,
+# then it goes back, sooner if the drone is shot down. Which units the drone takes: jailer.ini
+#=====================================================================
+[core]
+@global jailTime: 8
+@memory avrJailEnd: float
+@memory avrJailTeam: float
+@memory avrJailer: unit
+
+[hiddenAction_avrJailed]
+autoTriggerOnEvent: newMessage(withTag='avr_jail')
+requireConditional: if memory.avrJailEnd <= 0 and not self.hasParent() and self.hp > 0
+setUnitMemory: avrJailer = self.nearestUnit(withinRange=200, withTag='avr_jailer', relation='enemy'), avrJailTeam = self.teamId
+alsoTriggerAction: avrJailGo
+
+[hiddenAction_avrJailGo]
+buildSpeed: 0s
+requireConditional: if memory.avrJailer != nullUnit
+setUnitMemory: avrJailEnd = self.timeAlive() + ${jailTime}
+clearAllWaypoints: true
+switchToTeam: memory.avrJailer.teamId
+
+[hiddenAction_avrJailFree]
+autoTrigger: if memory.avrJailEnd > 0 and (self.timeAlive() >= memory.avrJailEnd or memory.avrJailer == nullUnit or memory.avrJailer.hp <= 0)
+autoTriggerCheckRate: every4Frames
+setUnitMemory: avrJailEnd = 0
+clearAllWaypoints: true
+switchToTeam: memory.avrJailTeam
+
+# bars over it
+[decal_avrJailMark]
+order: 72
+layer: onTop
+image: ROOT:aliens/judge/jail_mark.png
+imageScale: 0.8
+yOffsetAbsolute: ${bodyLift} - select(self.tags(includes='avr_watcher'), 170, select(self.tags(includes='avr_mech'), 82, 58))
+teamColors: false
+alwaysStartDirAtZero: true
+onlyWhileAlive: true
+onlyOnNonPreview: true
+isVisible: if memory.avrJailEnd > 0
+
+#=====================================================================
 # HV SOURCE (aliens/hv_source) - it recharges the shield and the energy of one unit that the player clicks
 #
 # A unit that needs something has the tag avr_hvWant, that is what the HV Source looks for. avr_lowEnergy comes

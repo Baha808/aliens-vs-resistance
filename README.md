@@ -28,14 +28,15 @@ It needs Rusted Warfare 1.15 or newer. Everybody in a match needs the same versi
 Few units, and every one of them is a hero with abilities. Buildings drop from orbit, research unlocks new weapons.
 
 ![Alien buildings](pictures/alien_base.jpg)
+![Judge, Suppressor and an Oghuz in siege mode](pictures/judge_and_suppressor.jpg)
 
-Units: Orbiter, Abductor, Enforcer, Gendarme, Peacekeeper, Executor, Oppressor, Watcher, Despot.
+Units: Orbiter, Abductor, Enforcer, Gendarme, Peacekeeper, Executor, Oppressor, Suppressor, Watcher, Despot, Judge.
 
 ### Resistance
 Cheap fighters, trucks and tanks made of junk, and drones. They collect scrap from dead aliens and turn it against them. Their buildings can pack up into lorries and move.
 
 ![Anka and Bayraktar](pictures/anka_and_bayraktar.png)
-![Commanders and lorries](pictures/koshu_and_commanders.jpg)
+![Command Center and the lorries of the koshu](pictures/command_center_and_lorries.jpg)
 ![Naiman and Kipchak](pictures/naiman_and_kipchak.jpg)
 ![Sarmat](pictures/sarmat.jpg)
 ![Aspan](pictures/aspan.jpg)

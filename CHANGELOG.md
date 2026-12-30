@@ -3,6 +3,23 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.11.0 (31 December 2026)
+
+### Added
+- **Judge**, a heavy battle suit from the Orbital Pad (4000 Energy, needs the Orbital Strike Command, only one at a time): 1000 health and 1000 shield, quick for its size. Its ion cannon, twin lasgun and shoulder missiles fire at the same time, at ground and air units.
+  - Throws down four turrets that stay for 20 seconds: Laser Beam, Lasgun, Plasma and Ion.
+  - Sends four drones: Recon, Shield (50 shield a second for everybody within 200), Lasgun, and the Jailer, which makes an enemy unit fight for you for 8 seconds. When the Jailer is shot down, the unit is free at once.
+- **Suppressor**, a flying siege ship from the Stargate (3500 Energy, needs "Authorise Suppressor" from The Spire): throws balls of energy 300 far, 220 damage every 3.6 seconds, at ground and air units.
+- **Siege mode for the Oghuz**: it digs in with four steel legs in 2 seconds, then its gun reaches 450. It can't drive then, can't hit anything closer than 90, and somebody else has to see the target. The Abduction Beam of the Despot can still pull it away.
+
+### Changed
+- **Koshu** has a new animation: ropes, front wall, canvas and frame of the tent are taken down one after the other, and put up again the same way.
+- Supply crates last 10 minutes instead of 16, a Plasma Generator 20 minutes instead of 32, a Large Plasma Generator 10 instead of 16. On critical locations: 8 instead of 12, 16 instead of 24, 8 instead of 12.
+- **Lock On** of the Naiman can be clicked at most 400 away (it was 1200).
+
+### Fixed
+- Drone Commander and Tank Commander: the body floated above the legs.
+
 ## 0.10.0 (31 December 2026)
 
 ### Added

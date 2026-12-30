@@ -3,6 +3,30 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.9.0 (31 December 2026)
+
+### Added
+- **Qarakol**, a new map for 4 players: two against two, with a dark basin in the middle.
+- **Lock On** for the Naiman: click an enemy, and it fires a rocket at it every 0.5 seconds for 10 seconds, also while it drives. The rockets follow the target. It ends when the target is more than 400 away, and is ready again after 12 seconds.
+- **Mines** for the Kipchak: it carries 3 and gets a new one every 22 seconds. Enemies can't see them, 120 damage to whoever comes close.
+- Revelation shows invisible drones and mines now, so they can be shot.
+
+### Changed
+- **Naiman**: 1500 credits instead of 1800, 450 health instead of 350. Its normal salvo reaches 200 instead of 360 and hits aircraft too. The research in the Workshop makes the Lock On 4 seconds longer.
+- **Kipchak**: a fast raider instead of a tank. 700 credits instead of 900, speed 2.7 instead of 1.65, 450 health instead of 800, 1 armour instead of 4.
+- **Otshashar** needs an Armory next to the Barracks and costs 600.
+- The passive bonus of the **General** works on everybody on foot, not only on Sarbazes: 25% more health, faster, 15% more damage.
+- The Inquisitor is called **Oppressor**.
+- An Anchor gives 10 supply instead of 6.
+- New prices for the aliens: Enforcer 1500, Gendarme 2500, Executor 2000, Peacekeeper 3000, Oppressor 2500, Watcher 4000, Orbital Pad 1500, Precinct 1500, Spire 2000, Stargate 2000, HV Source 1000, Orbital Strike Command 3000.
+- New supply emblem.
+
+### Fixed
+- The beams of the Watcher came out next to its cabin.
+
+### Removed
+- The high ground rules. Cliffs on the maps still block the way, but nobody is hidden on top of them any more.
+
 ## 0.8.0 (31 December 2026)
 
 ### Added

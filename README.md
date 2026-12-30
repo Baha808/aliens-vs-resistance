@@ -7,7 +7,7 @@
 
 # Aliens vs Resistance
 
-A mod for [Rusted Warfare](https://store.steampowered.com/app/647960/Rusted_Warfare__RTS/) with two new factions and four maps.
+A mod for [Rusted Warfare](https://store.steampowered.com/app/647960/Rusted_Warfare__RTS/) with two new factions and five maps.
 Aliens have colonized the Earth. What is left of humanity fights back with whatever it can weld together.
 
 **Work in progress.** Balance changes often and there is no computer opponent for the two factions yet, so play it with friends.
@@ -29,12 +29,13 @@ Few units, and every one of them is a hero with abilities. Buildings drop from o
 
 ![Alien buildings](pictures/alien_base.jpg)
 
-Units: Orbiter, Abductor, Enforcer, Gendarme, Peacekeeper, Executor, Inquisitor, Watcher, Despot.
+Units: Orbiter, Abductor, Enforcer, Gendarme, Peacekeeper, Executor, Oppressor, Watcher, Despot.
 
 ### Resistance
 Cheap fighters, trucks and tanks made of junk, and drones. They collect scrap from dead aliens and turn it against them.
 
 ![Anka and Bayraktar](pictures/anka_and_bayraktar.png)
+![Naiman and Kipchak](pictures/naiman_and_kipchak.jpg)
 ![Sarmat](pictures/sarmat.jpg)
 ![Aspan](pictures/aspan.jpg)
 
@@ -47,7 +48,10 @@ Units: Field Engineer, Sarbaz, Ulan, Otshashar, Batyr, Mergen, Medic, Commissar,
 | Kokaral | 2 |
 | Disco Bloodbath | 4 |
 | Qatonqaraghay | 4 |
+| Qarakol | 4 |
 | Baiqongyr | 6 |
+
+![Qarakol](pictures/qarakol.jpg)
 
 The maps need the mod.
 

@@ -109,7 +109,7 @@ iconImage: ROOT:emblems/spoils.png
 displayNameHideWhenIconShownInText: true
 displayNameHideWhenIconShownInHUD: true
 
-# Supply (orb): how much room for units is left. It is worked out again and again in
+# Supply (three people): how much room for units is left. It is worked out again and again in
 # aliens/shared/supply.template and humans/shared/supply.template, and shown as 0 when it is 0.01
 [global_resource_avr_supply]
 displayName: Supply
@@ -167,11 +167,14 @@ displayRoundedDown: true
 # keep this the same as stunGrenadeRadius in enforcer.ini
 @global stunGrenadeRange: 100
 @global stunTime: 3
-# Revelation of the Inquisitor: how far around the spot, how long
+# Revelation of the Oppressor: how far around the spot, how long
 @global revealRange: 220
 @global revealTime: 20
 @memory avrRevealEnd: float
 @memory avrRevealSpot: unit
+# Lock On of the Naiman, see LOCKED ON below: how long the tag stays after a message
+@global lockTag: 1.2
+@memory avrLockEnd: float
 @memory avrStunEnd: float
 @memory avrKeepShield: float
 # the same for the health a Sarbaz has from a General (humans/commissar/orders.template)
@@ -257,59 +260,46 @@ onlyOnNonPreview: true
 isVisible: if memory.avrStunEnd > 0
 
 #=====================================================================
-# SEEN OR NOT: the Naiman and the ion artillery of the Peacekeeper (tag avr_outranges) reach further than they see. Whoever is in
-# reach of them, but not in sight of any enemy, gets the tag avr_unseen, and they can't shoot at that (canOnlyAttackUnitsWithoutTags).
+# SEEN OR NOT: the ion artillery of the Peacekeeper (tag avr_outranges) reaches further than it sees. Whoever is in
+# reach of it, but not in sight of any enemy, gets the tag avr_unseen, and nobody can shoot at that (canOnlyAttackUnitsWithoutTags).
 # Everybody sees 320 far or a bit more, avr_shortSight 180, avr_farSight 440 or more. A new unit with fogOfWarSightRange below 14 or from
 # 22 on needs one of these tags.
 #=====================================================================
 [hiddenAction_avrUnseenOn]
-autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (not self.tags(includes='avr_unseen') and ((self.numberOfUnitsInEnemyTeam(withinRange=430, greaterThan=0, withTag='avr_outranges') and not (self.numberOfUnitsInEnemyTeam(withinRange=320) > self.numberOfUnitsInEnemyTeam(withinRange=320, withTag='avr_shortSight') or self.numberOfUnitsInEnemyTeam(withinRange=440, greaterThan=0, withTag='avr_farSight') or self.numberOfUnitsInEnemyTeam(withinRange=180, greaterThan=0, withTag='avr_shortSight'))) or ((self.tags(includes='avr_on1') and not (self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_on1') or self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_flyer'))) or (self.tags(includes='avr_on2') and not (self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_on2') or self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_flyer'))))))
+autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and not self.tags(includes='avr_unseen') and self.numberOfUnitsInEnemyTeam(withinRange=430, greaterThan=0, withTag='avr_outranges') and not (self.numberOfUnitsInEnemyTeam(withinRange=320) > self.numberOfUnitsInEnemyTeam(withinRange=320, withTag='avr_shortSight') or self.numberOfUnitsInEnemyTeam(withinRange=440, greaterThan=0, withTag='avr_farSight') or self.numberOfUnitsInEnemyTeam(withinRange=180, greaterThan=0, withTag='avr_shortSight'))
 autoTriggerCheckRate: every8Frames
 temporarilyAddTags: avr_unseen
 
 [hiddenAction_avrUnseenOff]
-autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (self.tags(includes='avr_unseen') and (self.numberOfUnitsInEnemyTeam(withinRange=320) > self.numberOfUnitsInEnemyTeam(withinRange=320, withTag='avr_shortSight') or self.numberOfUnitsInEnemyTeam(withinRange=440, greaterThan=0, withTag='avr_farSight') or self.numberOfUnitsInEnemyTeam(withinRange=180, greaterThan=0, withTag='avr_shortSight')) and not ((self.tags(includes='avr_on1') and not (self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_on1') or self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_flyer'))) or (self.tags(includes='avr_on2') and not (self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_on2') or self.numberOfUnitsInEnemyTeam(withinRange=320, greaterThan=0, withTag='avr_flyer')))))
+autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and self.tags(includes='avr_unseen') and (self.numberOfUnitsInEnemyTeam(withinRange=320) > self.numberOfUnitsInEnemyTeam(withinRange=320, withTag='avr_shortSight') or self.numberOfUnitsInEnemyTeam(withinRange=440, greaterThan=0, withTag='avr_farSight') or self.numberOfUnitsInEnemyTeam(withinRange=180, greaterThan=0, withTag='avr_shortSight'))
 autoTriggerCheckRate: every8Frames
 temporarilyRemoveTags: avr_unseen
 
 #=====================================================================
-# HIGH GROUND, only on maps with marks (map_objects/hill, our own four maps have them). avr_on1 = stands on the high ground, avr_on2 = on
-# the even higher one (then it has both). Nobody on the ground below can shoot at it, unless an enemy of it is up there too or
-# flies (avr_flyer) and is closer than 320: then it isn't avr_unseen any more. The other way round there is no limit.
+# LOCKED ON (Naiman, humans/tulpar) - with every rocket it sends the message avr_lockOn. The unit has the tag avr_locked then for lockTag
+# seconds, the rockets only follow units with this tag. Everybody sees the red corners around it.
 #=====================================================================
-[hiddenAction_avrHill1On]
-autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (not self.tags(includes='avr_on1') and not self.tags(includes='avr_flyer') and not self.isOnNeutralTeam() and (self.numberOfUnitsInNeutralTeam(withinRange=280, greaterThan=0, withTag='avr_hill1a') or self.numberOfUnitsInNeutralTeam(withinRange=100, greaterThan=0, withTag='avr_hill1b')))
-autoTriggerCheckRate: every8Frames
-temporarilyAddTags: avr_on1
+[hiddenAction_avrLockHit]
+autoTriggerOnEvent: newMessage(withTag='avr_lockOn')
+setUnitMemory: avrLockEnd = self.timeAlive() + ${lockTag}
+temporarilyAddTags: avr_locked
 
-[hiddenAction_avrHill1Off]
-autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (self.tags(includes='avr_on1') and not (self.numberOfUnitsInNeutralTeam(withinRange=280, greaterThan=0, withTag='avr_hill1a') or self.numberOfUnitsInNeutralTeam(withinRange=100, greaterThan=0, withTag='avr_hill1b')))
-autoTriggerCheckRate: every8Frames
-temporarilyRemoveTags: avr_on1, avr_on2
+[hiddenAction_avrLockEnd]
+autoTrigger: if memory.avrLockEnd > 0 and self.timeAlive() >= memory.avrLockEnd
+autoTriggerCheckRate: every4Frames
+setUnitMemory: avrLockEnd = 0
+temporarilyRemoveTags: avr_locked
 
-[hiddenAction_avrHill2On]
-autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (self.tags(includes='avr_on1') and not self.tags(includes='avr_on2') and (self.numberOfUnitsInNeutralTeam(withinRange=280, greaterThan=0, withTag='avr_hill2a') or self.numberOfUnitsInNeutralTeam(withinRange=100, greaterThan=0, withTag='avr_hill2b')))
-autoTriggerCheckRate: every8Frames
-temporarilyAddTags: avr_on2
-
-[hiddenAction_avrHill2Off]
-autoTrigger: if int(self.timeAlive() * 7.5) % 4 == 0 and (self.tags(includes='avr_on2') and not (self.numberOfUnitsInNeutralTeam(withinRange=280, greaterThan=0, withTag='avr_hill2a') or self.numberOfUnitsInNeutralTeam(withinRange=100, greaterThan=0, withTag='avr_hill2b')))
-autoTriggerCheckRate: every8Frames
-temporarilyRemoveTags: avr_on2
-
-# small crossed eye above enemies that can't be shot at from below
-[decal_avrUnseen]
-order: 70
+[decal_avrLocked]
+order: 72
 layer: onTop
-image: ROOT:map_objects/hill/unseen.png
-yOffsetAbsolute: ${bodyLift} - select(self.tags(includes='avr_mech'), 66, select(self.tags(includes='avr_building'), 50, 38))
-alpha: 0.85
+image: ROOT:humans/tulpar/lock_mark.png
+imageScale: (1 + 0.06 * sin(self.timeAlive() * 720)) * select(self.tags(includes='avr_moon'), 3, select(self.tags(includes='avr_building') or self.tags(includes='avr_mech'), 1.5, 1))
 teamColors: false
 alwaysStartDirAtZero: true
-onlyTeam: enemy
 onlyWhileAlive: true
 onlyOnNonPreview: true
-isVisible: if self.tags(includes='avr_unseen') and self.tags(includes='avr_on1')
+isVisible: if memory.avrLockEnd > 0
 
 #=====================================================================
 # SLOWED (grenades of the Batyr after the research in the Armory, humans/batyr) - an enemy avr_slowPulse was closer than
@@ -359,11 +349,11 @@ onlyOnNonPreview: true
 isVisible: if memory.avrSlowEnd > self.timeAlive() and memory.avrSlowEnd > 0
 
 #=====================================================================
-# REVEALED (Revelation of the Inquisitor, aliens/inquisitor) - an enemy avr_revealPulse was closer than revealRange. The unit puts a small invisible eye
+# REVEALED (Revelation of the Oppressor, aliens/inquisitor) - an enemy avr_revealPulse was closer than revealRange. The unit puts a small invisible eye
 # of that enemy on itself (aliens/inquisitor/eye.ini), it follows it for revealTime seconds and sees only what is right next to it.
 #=====================================================================
 [hiddenAction_avrRevealHit]
-autoTrigger: if memory.avrRevealEnd < (self.timeAlive() + ${revealTime} - 2) and self.numberOfUnitsInEnemyTeam(withinRange=${revealRange}, greaterThan=0, withTag='avr_revealPulse') and (self.tags(includes='avr_infantry') or self.tags(includes='avr_vehicle') or self.tags(includes='avr_mech') or self.tags(includes='avr_flyer')) and self.nearestUnit(withinRange=${revealRange}, withTag='avr_revealPulse', relation='enemy') != nullUnit
+autoTrigger: if memory.avrRevealEnd < (self.timeAlive() + ${revealTime} - 2) and self.numberOfUnitsInEnemyTeam(withinRange=${revealRange}, greaterThan=0, withTag='avr_revealPulse') and (self.tags(includes='avr_infantry') or self.tags(includes='avr_vehicle') or self.tags(includes='avr_mech') or self.tags(includes='avr_flyer') or self.tags(includes='avr_mine')) and self.nearestUnit(withinRange=${revealRange}, withTag='avr_revealPulse', relation='enemy') != nullUnit
 autoTriggerCheckRate: every4Frames
 setUnitMemory: avrRevealEnd = self.timeAlive() + ${revealTime}, avrRevealSpot = createMarker(x=self.x, y=self.y, teamId=self.nearestUnit(withinRange=${revealRange}, withTag='avr_revealPulse', relation='enemy').teamId)
 alsoTriggerAction: avrRevealEye

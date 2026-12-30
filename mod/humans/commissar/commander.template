@@ -243,7 +243,7 @@ whenBuilding_cannotMove: true
 
 [attack]
 canAttack: true
-# not at what nobody of his side sees (all-units.template, SEEN OR NOT and HIGH GROUND)
+# not at what nobody of his side sees (all-units.template, SEEN OR NOT)
 canOnlyAttackUnitsWithoutTags: avr_unseen
 canAttackFlyingUnits: false
 canAttackLandUnits: true

@@ -3,7 +3,7 @@
 # =====================================================================
 #  THE ORDERS OF A COMMANDER - for everybody on foot
 #
-#  copyFrom of the Sarbaz, the Sarbaz with a drone or slingshot, the Field Engineer, the Commissar and the General. They all need
+#  copyFrom of everybody on foot and of the commanders. They all need
 #  the tag avr_infantry too.
 #
 #  A commander who gives an order has a tag for half a second: avr_orderMarch or avr_orderStand, a General
@@ -14,7 +14,7 @@
 #  Two commanders don't add up. The tags avr_marchOn and avr_standOn say that the speed and the armour are
 #  set. Whatever sets them back (a stun, another weapon) takes the tag away, then they are set again.
 #
-#  A General also makes every Sarbaz (tag avr_rebel) around him stronger, all the time, without a button: see THE GENERAL
+#  A General also makes everybody on foot around him stronger, all the time, without a button: see THE GENERAL
 #  below. Several Generals don't add up.
 #
 #  EASY TO TUNE: the numbers below
@@ -32,8 +32,8 @@
 # how far the voice of a Commissar and of a General reaches. The pictures ring.png and range*.png are made for it
 @global orderRange: 150
 @global orderRangeGeneral: 250
-# what a Sarbaz gets while a General is within orderRangeGeneral: health, speed, damage (0.15 = 15% more)
-@global generalHp: 50
+# what everybody on foot gets while a General is within orderRangeGeneral: health (0.25 = 25% more), speed, damage (0.15 = 15% more)
+@global generalHp: 0.25
 @global generalSpeed: 0.2
 @global generalDamage: 0.15
 # what one packet of a Medic gives back, 4 packets a second
@@ -106,15 +106,15 @@ autoTrigger: if self.tags(includes='avr_standOn') and memory.avrMeltEnd > 0
 autoTriggerCheckRate: every4Frames
 temporarilyRemoveTags: avr_standOn
 
-#---------------------- THE GENERAL: every Sarbaz around him is stronger
+#---------------------- THE GENERAL: everybody on foot around him is stronger
 # The health grows and shrinks in proportion (200 of 200 = 250 of 250, 100 of 200 = 125 of 250), so walking in and out of the
 # circle doesn't heal and never kills. He keeps it until he is 20 further away, so it doesn't flicker at the edge.
 # avr_generalOn = health and damage are set, avr_generalSpeed = the speed is set. A stun, a weapon or a march that sets
 # them back takes the tags away, then they are set again.
 [hiddenAction_avrGeneralIn]
-autoTrigger: if memory.avrGeneral <= 0 and self.tags(includes='avr_rebel') and self.hp >= 1 and not self.tags(includes='avr_stunned') and self.numberOfUnitsInTeam(withinRange=${orderRangeGeneral}, greaterThan=0, withTag='avr_general')
+autoTrigger: if memory.avrGeneral <= 0 and not self.tags(includes='avr_general') and self.hp >= 1 and not self.tags(includes='avr_stunned') and self.numberOfUnitsInTeam(withinRange=${orderRangeGeneral}, greaterThan=0, withTag='avr_general')
 autoTriggerCheckRate: every8Frames
-setUnitMemory: avrGeneral = 1, avrKeepHp = self.hp * (${core.maxHp} + ${generalHp}) / ${core.maxHp}
+setUnitMemory: avrGeneral = 1, avrKeepHp = self.hp * ${1 + generalHp}
 alsoTriggerAction: avrGeneralSet
 
 # after a stun, or after he took or put away a drone
@@ -125,7 +125,7 @@ alsoTriggerAction: avrGeneralSet
 
 [hiddenAction_avrGeneralSet]
 buildSpeed: 0s
-setUnitStats: maxHp=${core.maxHp}+${generalHp}, shootDamageMultiplier=${1 + generalDamage}
+setUnitStats: maxHp=${core.maxHp}*${1 + generalHp}, shootDamageMultiplier=${1 + generalDamage}
 temporarilyAddTags: avr_generalOn
 # the upgrade of the Beacon is added again
 temporarilyRemoveTags: avr_hasDamage
@@ -144,7 +144,7 @@ setUnitMemory: avrKeepHp = 0
 autoTrigger: if self.tags(includes='avr_generalOn') and self.hp >= 1 and not self.tags(includes='avr_stunned') and not self.numberOfUnitsInTeam(withinRange=${orderRangeGeneral + 20}, greaterThan=0, withTag='avr_general')
 autoTriggerCheckRate: every8Frames
 setUnitMemory: avrGeneral = 0
-setResourcesWithLogic: hp = self.hp * ${core.maxHp} / (${core.maxHp} + ${generalHp})
+setResourcesWithLogic: hp = self.hp / ${1 + generalHp}
 alsoTriggerAction: avrGeneralUnset
 
 [hiddenAction_avrGeneralUnset]
@@ -166,7 +166,7 @@ setUnitStats: moveSpeed-=${generalSpeed}
 temporarilyRemoveTags: avr_generalSpeed
 
 #---------------------- marks on the ground below him
-# golden star: a General is close. Only on selected Sarbazes
+# golden star: a General is close. Only on selected ones
 [decal_avrGeneralMark]
 order: 0.25
 layer: beforeBody

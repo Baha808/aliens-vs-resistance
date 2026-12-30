@@ -19,19 +19,10 @@ autoTrigger: if false
 [hiddenAction_avrUnseenOff]
 autoTrigger: if false
 
-[hiddenAction_avrHill1On]
+[hiddenAction_avrLockEnd]
 autoTrigger: if false
 
-[hiddenAction_avrHill1Off]
-autoTrigger: if false
-
-[hiddenAction_avrHill2On]
-autoTrigger: if false
-
-[hiddenAction_avrHill2Off]
-autoTrigger: if false
-
-[decal_avrUnseen]
+[decal_avrLocked]
 layer: inactive
 
 [hiddenAction_avrSlowHit]

@@ -18,7 +18,7 @@
 [core]
 # EASY TO TUNE
 @global supplyStart: 2
-@global supplyAnchor: 6
+@global supplyAnchor: 10
 # never more than this, however many Anchors there are
 @global supplyCap: 100
 @global supplyWait: 0.9
@@ -62,9 +62,9 @@ setUnitMemory: supWait = 0
 text: Supply: %{int(memory.supUsed)} / %{int(memory.supMax)}
 text_ru: Лимит: %{int(memory.supUsed)} / %{int(memory.supMax)}
 text_kk: Лимит: %{int(memory.supUsed)} / %{int(memory.supMax)}
-description: Every alien unit takes 1 supply, the Orbiter and its drones take none.\n- 2 from the start\n- 6 more for every Anchor, the Orbiter builds them\n- 100 at most
-description_ru: Каждый юнит пришельцев занимает 1 лимит, Орбитер и его дроны не занимают.\n- 2 с самого начала\n- Ещё 6 за каждый Якорь, их строит Орбитер\n- Не больше 100
-description_kk: Жатғаламдықтардың әр бірлігі 1 лимит алады, Орбитер мен оның дрондары алмайды.\n- Басынан 2\n- Әр Зәкір үшін тағы 6, оларды Орбитер салады\n- Ең көбі 100
+description: Every alien unit takes 1 supply, the Orbiter and its drones take none.\n- 2 from the start\n- 10 more for every Anchor, the Orbiter builds them\n- 100 at most
+description_ru: Каждый юнит пришельцев занимает 1 лимит, Орбитер и его дроны не занимают.\n- 2 с самого начала\n- Ещё 10 за каждый Якорь, их строит Орбитер\n- Не больше 100
+description_kk: Жатғаламдықтардың әр бірлігі 1 лимит алады, Орбитер мен оның дрондары алмайды.\n- Басынан 2\n- Әр Зәкір үшін тағы 10, оларды Орбитер салады\n- Ең көбі 100
 iconImage: ROOT:emblems/supply.png
 displayType: action
 pos: 9

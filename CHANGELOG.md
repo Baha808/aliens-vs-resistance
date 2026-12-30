@@ -3,6 +3,24 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.8.0 (31 December 2026)
+
+### Added
+- **Anka** (1000 credits), a drone with long wings. It launches 2 missiles at the same time from 200 range, 90 damage each, and has new ones after 10 seconds.
+- **Bayraktar** (900 credits), a very fast drone. It drops 4 bombs in a row while it flies over its target. They explode a second later, 80 damage each.
+- Both are built in the Drone Manufactory and take 1 supply.
+- All drones of the Resistance (Shahed, Anka, Bayraktar) are invisible until one of the enemy's units is within 300 range.
+
+### Changed
+- Clicks on the body or the head select a unit now. The centre of everybody who walks was at the feet, now it is in the middle of the body.
+- The Sarbaz with a flamethrower is called **Otshashar** and is trained in the Barracks for 500 credits. He doesn't need an Armory.
+- The Sniper is called **Mergen**.
+- A double click on infantry doesn't select the Commissar or the General any more.
+- While an Executor jumps, only weapons that hit aircraft can hit it.
+
+### Removed
+- Sarbazes don't fetch flamethrowers from the Armory any more. It still unlocks the Batyr and his grenades.
+
 ## 0.7.0 (31 December 2026)
 
 Mostly feedback from the first games with friends.

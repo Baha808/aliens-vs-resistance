@@ -1,0 +1,173 @@
+# =====================================================================
+#  WHAT THE FLYING DRONES OF THE RESISTANCE SHARE - Anka and Bayraktar (anka.ini, bayraktar.ini). Built in the Drone Manufactory.
+#
+#  INVISIBLE: while nobody of the enemy is closer than showRange a drone is its second form, anka_hidden.ini or bayraktar_hidden.ini. Enemies can't
+#  see that one and can't shoot at it, you see it half transparent. The Shahed does the same (humans/shahed/shahed_hidden.ini).
+#  Units with the tag avr_shortSight (bombs, strikes and so on) don't count as somebody.
+#
+#  Tag avr_airDrone: takes 1 supply (humans/shared/supply.template).
+# =====================================================================
+[core]
+class: CustomUnitMetadata
+techLevel: 1
+isBio: false
+# how close somebody has to be to see it
+@global showRange: 300
+disableAllUnitCollisions: true
+isUnrepairableUnit: true
+explodeOnDeath: false
+hideScorchMark: true
+numBitsOnDeath: 5
+effectOnDeath: CUSTOM:wreck, CUSTOM:hitFlash, CUSTOM:hitBall, CUSTOM:hitFire*3, CUSTOM:hitSmoke*2, CUSTOM:hitSpark*5, CUSTOM:hitSound
+autoTriggerCooldownTime: 0.1s
+
+[graphics]
+image: ROOT:humans/drones/blank.png
+image_wreak: NONE
+shadowOffsetX: 0
+shadowOffsetY: 0
+showQueueBar: false
+
+[movement]
+movementType: AIR
+targetHeight: 44
+targetHeightDrift: 1.5
+landOnGround: false
+joinsGroupFormations: false
+
+[attack]
+canAttack: true
+# not at what nobody of his side sees (all-units.template, SEEN OR NOT)
+canOnlyAttackUnitsWithoutTags: avr_unseen
+canAttackFlyingUnits: false
+canAttackLandUnits: true
+canAttackUnderwaterUnits: false
+turretMultiTargeting: false
+
+[ai]
+useAsAttacker: true
+
+[effect_hitFlash]
+attachedToUnit: false
+fadeOut: true
+drawUnderUnits: false
+image: SHARED:light_50.png
+life: 16
+color: #FFC060
+scaleFrom: 1.66
+scaleTo: 0.43
+alpha: 1
+
+[effect_hitBall]
+attachedToUnit: false
+fadeOut: true
+drawUnderUnits: false
+image: ROOT:humans/shahed/impact.png
+life: 14
+color: #FFFFFF
+scaleFrom: 0.29
+scaleTo: 0.76
+alpha: 1
+dirOffsetRandom: 180
+
+[effect_hitFire]
+attachedToUnit: false
+fadeOut: true
+drawUnderUnits: false
+image: ROOT:humans/shahed/smoke.png
+life: 24
+lifeRandom: 8
+color: #FF9A40
+scaleFrom: 0.14
+scaleTo: 0.4
+alpha: 0.85
+dirOffsetRandom: 180
+xOffsetRelativeRandom: 5.4
+yOffsetRelativeRandom: 5.4
+hSpeed: 0.54
+xSpeedRelativeRandom: 0.45
+ySpeedRelativeRandom: 0.45
+
+[effect_hitEarth]
+attachedToUnit: false
+fadeOut: true
+drawUnderUnits: false
+image: ROOT:humans/shahed/smoke.png
+life: 42
+lifeRandom: 12
+color: #6B5236
+scaleFrom: 0.14
+scaleTo: 0.5
+alpha: 0.75
+dirOffsetRandom: 180
+xOffsetRelativeRandom: 3.6
+yOffsetRelativeRandom: 3.6
+hSpeed: 1.17
+hSpeedRandom: 0.5
+xSpeedRelativeRandom: 0.23
+ySpeedRelativeRandom: 0.23
+
+[effect_hitSmoke]
+attachedToUnit: false
+fadeOut: true
+drawUnderUnits: false
+image: ROOT:humans/shahed/smoke.png
+life: 85
+lifeRandom: 25
+color: #57514A
+scaleFrom: 0.2
+scaleTo: 0.72
+alpha: 0.5
+dirOffsetRandom: 180
+xOffsetRelativeRandom: 6.3
+yOffsetRelativeRandom: 6.3
+hSpeed: 0.36
+priority: low
+xSpeedRelativeRandom: 0.23
+ySpeedRelativeRandom: 0.23
+
+[effect_hitClod]
+attachedToUnit: false
+fadeOut: true
+drawUnderUnits: false
+image: ROOT:humans/shared/clod.png
+total_frames: 4
+frameIndexRandom: 3
+life: 46
+lifeRandom: 14
+scaleFrom: 0.9
+scaleTo: 0.72
+alpha: 1
+dirOffsetRandom: 180
+physics: true
+hSpeed: 1.89
+hSpeedRandom: 0.8
+priority: verylow
+xSpeedRelativeRandom: 1.17
+ySpeedRelativeRandom: 1.17
+
+[effect_hitSpark]
+attachedToUnit: false
+fadeOut: true
+drawUnderUnits: false
+image: SHARED:spark.png
+life: 30
+color: #FFD080
+scaleFrom: 0.72
+scaleTo: 0.18
+alpha: 1
+physics: true
+hSpeed: 1.62
+priority: verylow
+xSpeedRelativeRandom: 1.8
+ySpeedRelativeRandom: 1.8
+
+[effect_hitSound]
+attachedToUnit: false
+fadeOut: true
+drawUnderUnits: false
+image: ROOT:humans/shared/blank.png
+life: 2
+alpha: 0
+alsoPlaySound: ROOT:humans/shared/shell_hit.wav
+createWhenOffscreen: true

@@ -160,6 +160,8 @@ displayRoundedDown: true
 # avrStunReset too.
 #=====================================================================
 [core]
+# how far above its feet the centre of a unit is, so that a click on the body selects it. The walking ones set it themselves (their [core])
+@global bodyLift: 0
 # keep this the same as overRange in gendarme.ini
 @global stunRange: 200
 # keep this the same as stunGrenadeRadius in enforcer.ini
@@ -247,7 +249,7 @@ image: ROOT:aliens/shared/stun_arcs.png
 total_frames: 4
 frame: int(self.timeAlive() * 14) % 4
 imageScale: select(self.tags(includes='avr_moon') or self.tags(includes='avr_beacon') or self.tags(includes='avr_orbitalPad') or self.tags(includes='avr_precinctAny') or self.tags(includes='avr_spireAny') or self.tags(includes='avr_strikeAny') or self.tags(includes='avr_stargate'), 3, select(self.tags(includes='avr_mech'), 1.6, 1))
-yOffsetAbsolute: select(self.tags(includes='avr_mech'), -18, 0)
+yOffsetAbsolute: select(self.tags(includes='avr_mech'), -18, 0) + ${bodyLift}
 teamColors: false
 alwaysStartDirAtZero: true
 onlyWhileAlive: true
@@ -300,7 +302,7 @@ temporarilyRemoveTags: avr_on2
 order: 70
 layer: onTop
 image: ROOT:map_objects/hill/unseen.png
-yOffsetAbsolute: 0 - select(self.tags(includes='avr_mech'), 66, select(self.tags(includes='avr_building'), 50, 38))
+yOffsetAbsolute: ${bodyLift} - select(self.tags(includes='avr_mech'), 66, select(self.tags(includes='avr_building'), 50, 38))
 alpha: 0.85
 teamColors: false
 alwaysStartDirAtZero: true
@@ -344,6 +346,7 @@ temporarilyRemoveTags: avr_slowed, avr_hasSpeed, avr_marchOn, avr_generalSpeed
 order: 0.35
 layer: beforeBody
 image: ROOT:humans/batyr/slow_mark.png
+yOffsetAbsolute: ${bodyLift}
 frame_width: 86
 frame_height: 62
 frame: int(self.timeAlive() * 9) % 4
@@ -373,7 +376,7 @@ spawnUnits: avr_revealEye(spawnSource=memory.avrRevealSpot)
 order: 71
 layer: onTop
 image: ROOT:aliens/inquisitor/mark.png
-yOffsetAbsolute: 0 - select(self.tags(includes='avr_mech'), 72, 44)
+yOffsetAbsolute: ${bodyLift} - select(self.tags(includes='avr_mech'), 72, 44)
 alpha: 0.9
 teamColors: false
 alwaysStartDirAtZero: true
@@ -462,7 +465,7 @@ order: 71
 layer: onTop
 image: ROOT:aliens/despot/soft.png
 imageScale: 0.8
-yOffsetAbsolute: 0 - select(self.tags(includes='avr_watcher'), 170, select(self.tags(includes='avr_mech'), 64, select(self.tags(includes='avr_building'), 52, 40)))
+yOffsetAbsolute: ${bodyLift} - select(self.tags(includes='avr_watcher'), 170, select(self.tags(includes='avr_mech'), 64, select(self.tags(includes='avr_building'), 52, 40)))
 alpha: min(0.95, max(0, memory.avrGammaEnd - self.timeAlive()))
 teamColors: false
 alwaysStartDirAtZero: true
@@ -570,7 +573,7 @@ teamColorRatio: 0.85
 scaleFrom: 1
 scaleTo: 1
 alpha: 1
-yOffsetAbsolute: -44
+yOffsetAbsolute: ${bodyLift - 44}
 drawUnderUnits: false
 
 [effect_avrRecallFlash]
@@ -702,7 +705,7 @@ scaleTo: 0.3
 alpha: 1
 drawUnderUnits: false
 physics: true
-hOffset: 16
+hOffset: ${16 - bodyLift}
 xOffsetRelativeRandom: 12
 yOffsetRelativeRandom: 12
 xSpeedRelativeRandom: 1.6
@@ -719,7 +722,7 @@ color: #FFD040
 scaleFrom: 1.1
 scaleTo: 2
 alpha: 0.45
-hOffset: 16
+hOffset: ${16 - bodyLift}
 drawUnderUnits: false
 priority: low
 

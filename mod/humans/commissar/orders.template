@@ -1,3 +1,5 @@
+
+
 # =====================================================================
 #  THE ORDERS OF A COMMANDER - for everybody on foot
 #
@@ -177,6 +179,7 @@ onlyWhenSelectedByOwnPlayer: true
 onlyWhileAlive: true
 onlyOnNonPreview: true
 isVisible: if self.tags(includes='avr_generalOn') and not self.hasParent()
+yOffsetAbsolute: ${bodyLift}
 
 [decal_avrMarchMark]
 order: 0.2
@@ -190,6 +193,7 @@ teamColors: false
 onlyWhileAlive: true
 onlyOnNonPreview: true
 isVisible: if memory.marchEnd > self.timeAlive() and not self.hasParent()
+yOffsetAbsolute: ${bodyLift}
 
 [decal_avrStandMark]
 order: 0.3
@@ -201,6 +205,7 @@ alwaysStartDirAtZero: true
 onlyWhileAlive: true
 onlyOnNonPreview: true
 isVisible: if memory.standEnd > self.timeAlive() and not self.hasParent()
+yOffsetAbsolute: ${bodyLift}
 
 [effect_avrMarchDust]
 image: ROOT:humans/commissar/smoke.png
@@ -217,6 +222,7 @@ dirOffsetRandom: 180
 drawUnderUnits: true
 priority: verylow
 createWhenZoomedOut: false
+hOffset: ${0 - bodyLift}
 
 [effect_avrHealPlus]
 image: ROOT:humans/medic/plus.png
@@ -227,7 +233,7 @@ fadeInTime: 4
 scaleFrom: 0.8
 scaleTo: 0.55
 alpha: 0.9
-hOffset: 26
+hOffset: ${26 - bodyLift}
 hSpeed: 0.35
 xOffsetAbsoluteRandom: 9
 alwaysStartDirAtZero: true

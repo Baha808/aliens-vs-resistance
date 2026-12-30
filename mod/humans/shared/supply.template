@@ -1,8 +1,8 @@
 # =====================================================================
-#  SUPPLY of the humans - copied by the Headquarters, the Barracks and the Hangar (the aliens have aliens/shared/supply.template)
+#  SUPPLY of the humans - copied by the Headquarters, the Barracks, the Hangar and the Drone Manufactory (the aliens have aliens/shared/supply.template)
 #
 #  There is room for supplyCap from the start, nothing has to be built for it. Everybody on foot (tag avr_infantry) takes 1, every
-#  vehicle (tag avr_vehicle) takes 2, light ones (tag avr_light, order: avr_orderLight) take 1. People who ride in a vehicle or stand on an Outpost take their 1 as well.
+#  vehicle (tag avr_vehicle) takes 2, light ones (tag avr_light, order: avr_orderLight) take 1, like the drones Anka and Bayraktar (tag avr_airDrone). People who ride in a vehicle or stand on an Outpost take their 1 as well.
 #
 #  Orders pay for it (avr_supply=1 or 2 in the price) and need  tags: avr_order . Nothing is given back when somebody dies: a few times a
 #  second everything is counted, and the free supply is set to what is left.
@@ -31,7 +31,7 @@
 [hiddenAction_avrSupplyCount]
 autoTrigger: if not self.isOnNeutralTeam() and self.completed()
 autoTriggerCheckRate: every8Frames
-setUnitMemory: supOrd = min(127, ${orderSupply} * (self.queueSize(withActionTag='avr_order') + select(self.hasFlag(id=1), 1, 0) + select(self.hasFlag(id=2), 1, 0) + select(self.hasFlag(id=3), 1, 0) + select(self.hasFlag(id=4), 1, 0) + select(self.hasFlag(id=5), 1, 0) + select(self.hasFlag(id=6), 1, 0)) - (self.queueSize(withActionTag='avr_orderLight') + select(self.hasFlag(id=${lightDoor}), 1, 0)))
+setUnitMemory: supOrd = min(127, ${orderSupply} * (self.queueSize(withActionTag='avr_order') + select(self.hasFlag(id=1), 1, 0) + select(self.hasFlag(id=2), 1, 0) + select(self.hasFlag(id=3), 1, 0) + select(self.hasFlag(id=4), 1, 0) + select(self.hasFlag(id=5), 1, 0) + select(self.hasFlag(id=6), 1, 0) + select(self.hasFlag(id=7), 1, 0)) - (self.queueSize(withActionTag='avr_orderLight') + select(self.hasFlag(id=${lightDoor}), 1, 0)))
 alsoTriggerAction: avrH1On, avrH1Off, avrH2On, avrH2Off, avrH4On, avrH4Off, avrH8On, avrH8Off, avrH16On, avrH16Off, avrH32On, avrH32Off, avrH64On, avrH64Off, avrSupplyUsed, avrSupplyFree, avrSupplySame, avrSupplyDiffers, avrSupplySet
 
 [hiddenAction_avrH1On]
@@ -106,7 +106,7 @@ temporarilyRemoveTags: avr_h64
 
 [hiddenAction_avrSupplyUsed]
 buildSpeed: 0s
-setUnitMemory: supMax = ${supplyCap}, supUsed = self.numberOfUnitsInTeam(withTag='avr_infantry') + ((2 * self.numberOfUnitsInTeam(withTag='avr_vehicle')) - self.numberOfUnitsInTeam(withTag='avr_light')) + (1 * self.numberOfUnitsInTeam(withTag='avr_h1')) + (2 * self.numberOfUnitsInTeam(withTag='avr_h2')) + (4 * self.numberOfUnitsInTeam(withTag='avr_h4')) + (8 * self.numberOfUnitsInTeam(withTag='avr_h8')) + (16 * self.numberOfUnitsInTeam(withTag='avr_h16')) + (32 * self.numberOfUnitsInTeam(withTag='avr_h32')) + (64 * self.numberOfUnitsInTeam(withTag='avr_h64'))
+setUnitMemory: supMax = ${supplyCap}, supUsed = self.numberOfUnitsInTeam(withTag='avr_infantry') + self.numberOfUnitsInTeam(withTag='avr_airDrone') + ((2 * self.numberOfUnitsInTeam(withTag='avr_vehicle')) - self.numberOfUnitsInTeam(withTag='avr_light')) + (1 * self.numberOfUnitsInTeam(withTag='avr_h1')) + (2 * self.numberOfUnitsInTeam(withTag='avr_h2')) + (4 * self.numberOfUnitsInTeam(withTag='avr_h4')) + (8 * self.numberOfUnitsInTeam(withTag='avr_h8')) + (16 * self.numberOfUnitsInTeam(withTag='avr_h16')) + (32 * self.numberOfUnitsInTeam(withTag='avr_h32')) + (64 * self.numberOfUnitsInTeam(withTag='avr_h64'))
 
 [hiddenAction_avrSupplyFree]
 buildSpeed: 0s
@@ -133,9 +133,9 @@ setUnitMemory: supWait = 0
 text: Supply: %{int(memory.supUsed)} / %{int(memory.supMax)}
 text_ru: Лимит: %{int(memory.supUsed)} / %{int(memory.supMax)}
 text_kk: Лимит: %{int(memory.supUsed)} / %{int(memory.supMax)}
-description: How many people and vehicles you can have, 200 at most.\n- Everybody on foot takes 1\n- Every vehicle takes 2
-description_ru: Сколько людей и машин у вас может быть, не больше 200.\n- Каждый пехотинец занимает 1\n- Каждая машина занимает 2
-description_kk: Қанша адамың мен көлігің бола алады, ең көбі 200.\n- Әр жаяу жауынгер 1 алады\n- Әр көлік 2 алады
+description: How many people and vehicles you can have, 200 at most.\n- Everybody on foot, every Anka and every Bayraktar takes 1\n- Every vehicle takes 2
+description_ru: Сколько людей и машин у вас может быть, не больше 200.\n- Каждый пехотинец, каждая Анка и каждый Байрактар занимает 1\n- Каждая машина занимает 2
+description_kk: Қанша адамың мен көлігің бола алады, ең көбі 200.\n- Әр жаяу жауынгер, әр Анка және әр Байрақтар 1 алады\n- Әр көлік 2 алады
 iconImage: ROOT:emblems/supply.png
 displayType: action
 pos: 9

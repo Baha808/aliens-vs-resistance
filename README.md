@@ -5,11 +5,18 @@
 A mod for [Rusted Warfare](https://store.steampowered.com/app/647960/Rusted_Warfare__RTS/) with two new factions and four maps.
 Aliens have colonized the Earth. What is left of humanity fights back with whatever it can weld together.
 
+## Download
+
+- **[Download the mod](https://github.com/Baha808/aliens-vs-resistance/raw/download/Aliens.vs.Resistance.rwmod)** (`.rwmod`, 35 MB)
+- **[Download the maps](https://github.com/Baha808/aliens-vs-resistance/raw/download/Aliens.vs.Resistance.maps.zip)** (`.zip`, 6 MB)
+
+The links always give you the newest version. What changed: [CHANGELOG.md](CHANGELOG.md)
+
 **Work in progress.** Balance changes often and there is no computer opponent for the two factions yet, so play it with friends.
 
 ## Install
 
-1. Download the newest version from [Releases](../../releases/latest).
+1. Download the mod and the maps with the links above.
 2. Remove older copies of the mod from `Rusted Warfare/mods/units`.
 3. Put the `.rwmod` file into `Rusted Warfare/mods/units`.
 4. Unpack the maps zip into `Rusted Warfare/mods/maps`.

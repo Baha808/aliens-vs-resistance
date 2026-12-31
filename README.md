@@ -5,10 +5,6 @@
 
 ![Aliens vs Resistance](pictures/logo.jpg)
 
-<p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/Baha808/aliens-vs-resistance@e61e80b50ff48cceda031608530f377a1ac4dc37/trailer.mp4"><img src="pictures/trailer.jpg" width="720" alt="Watch the trailer (1 minute)"></a>
-</p>
-
 # Aliens vs Resistance
 
 A mod for [Rusted Warfare](https://store.steampowered.com/app/647960/Rusted_Warfare__RTS/) with two new factions and six maps.
@@ -79,9 +75,9 @@ English, Russian and Kazakh.
 - `CHANGELOG.md` lists what changed in every version
 - `discord/` holds the short messages that are posted in Discord
 
-## Pictures and trailer
+## Pictures
 
-The trailer, the moving pictures and the big pictures are staged scenes: real units, animations, effects, sounds and maps of the mod, put together outside the game.
+The moving pictures and the big pictures are staged scenes: real units, animations, effects, sounds and maps of the mod, put together outside the game.
 
 ## Thanks
 

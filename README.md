@@ -35,7 +35,8 @@ Units: Orbiter, Abductor, Enforcer, Gendarme, Peacekeeper, Executor, Oppressor, 
 ### Resistance
 Cheap fighters, trucks and tanks made of junk, and drones. They collect scrap from dead aliens and turn it against them. Their buildings can pack up into lorries and move, and their tunnels connect the whole map.
 
-![Tunnel and the drones on the slingshot](pictures/tunnel_and_drones.jpg)
+![Tunnel](pictures/tunnel.jpg)
+![Drones on the slingshot](pictures/drones.jpg)
 ![Command Center and the lorries of the koshu](pictures/command_center_and_lorries.jpg)
 ![Naiman and Kipchak](pictures/naiman_and_kipchak.jpg)
 ![Sarmat](pictures/sarmat.jpg)

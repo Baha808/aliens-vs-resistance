@@ -3,6 +3,13 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.13.0 (31 December 2026)
+
+### Changed
+- **Tunnel** has two sides now. A Field Engineer puts up the **Tunnel Entrance** (800 credits, needs a Command Center). The **Tunnel End** (800 credits) is placed from the entrance, anywhere on the map, and digs itself out in 15 seconds. One end for every entrance. Several tunnels are still connected with each other.
+- Both are drawn new and much bigger: Sarmat, Kipchak, Naiman and even the Oghuz fit through the mouth. While they are being dug you see the hole first, then the frame. 1500 health instead of 1200.
+- **Anka and Bayraktar** attack once and come straight back: both missiles of the Anka, one row of 4 bombs of the Bayraktar.
+
 ## 0.12.0 (31 December 2026)
 
 ### Added

@@ -1,36 +1,32 @@
 # =====================================================================
-#  TUNNEL - put up by Field Engineers. All tunnels of a player are one
+#  TUNNEL - what the entrance (entrance.ini, put up by a Field Engineer) and the end (end.ini, placed from the entrance, anywhere on the map) share.
+#  All tunnels of a player are one
 #
 #  HOW IT WORKS (like the extractors of the GET in AEA Unlimited): whoever goes in is put into a box at once (box.ini), and the box into the one hold that
 #  all tunnels of a player share (hold.ini). The button puts the tag avr_tunnelOut on this tunnel, then the hold throws all its boxes out in front
 #  of it (memory.exit), and they open there. The tag goes away when the hold is empty.
-#  Picture: sp/tunnel.py
+#  memory.open = 1: finished. Pictures: sp/tunnel2.py, three next to each other: a hole, the frame, finished
 #
 #  EASY TO TUNE: price, maxHp, slots (also in hold.ini)
 # =====================================================================
 
 [core]
 @global slots: 20
-name: avr_tunnel
-displayText: Tunnel
-displayText_ru: Туннель
-displayText_kk: Жер асты жолы
-displayDescription: -Entrance to the tunnels. All tunnels are one: whoever goes into one can come out of any other, no matter how far away\n-For people on foot and vehicles, up to ${slots} in the tunnels at a time\n-Right-click it to go in, press the button to let everybody out there\n-When your last tunnel is destroyed, everybody in the tunnels is lost\n-Put up by Field Engineers
-displayDescription_ru: -Вход в туннели. Все туннели соединены: кто вошёл в один, может выйти из любого другого, как бы далеко он ни был\n-Для пеших и техники, до ${slots} в туннелях одновременно\n-Щёлкните по нему правой кнопкой, чтобы войти, кнопка выпускает всех здесь\n-Если уничтожен последний туннель, все внутри погибают\n-Строят Полевые инженеры
-displayDescription_kk: -Жер асты жолдарына кіретін жер. Барлық жолдар біріккен: біріне кірген адам кез келген басқасынан шыға алады, қанша алыс болса да\n-Жаяулар мен техникаға арналған, жер астында бірден ${slots} дейін\n-Кіру үшін оң жақ батырмамен бас, батырма бәрін осы жерден шығарады\n-Соңғы жер асты жолы жойылса, ішіндегілердің бәрі өледі\n-Дала инженерлері салады
+@memory open: float
+@memory work: float
 class: CustomUnitMetadata
-price: credits=500
+price: credits=800
 techLevel: 1
-buildSpeed: 12s
-maxHp: 1200
+buildSpeed: 15s
+maxHp: 1500
 mass: 20000
 isBuilding: true
 isBio: false
-tags: avr_human, avr_building, avr_tunnel
-footprint: -2,-2,2,0
-constructionFootprint: -2,-2,2,3
-radius: 42
-displayRadius: 54
+# wide enough for vehicles. The way down in front of it stays free
+footprint: -3,-3,3,1
+constructionFootprint: -3,-3,3,4
+radius: 62
+displayRadius: 80
 fogOfWarSightRange: 15
 numBitsOnDeath: 10
 autoTriggerCooldownTime: 0.1s
@@ -43,15 +39,14 @@ transportUnitsAddUnloadOption: false
 transportUnitsRequireTag: avr_human
 transportUnitsKillOnDeath: false
 exit_x: 0
-exit_y: 50
-exit_moveAwayAmount: 30
+exit_y: 86
+exit_moveAwayAmount: 40
 @memory hold: unit
 @memory exit: unit
 @memory dustT: float
 
 [graphics]
-image: blank.png
-icon_build: icon_tunnel.png
+image: ROOT:humans/tunnel/blank.png
 image_wreak: NONE
 image_shadow: NONE
 
@@ -77,17 +72,17 @@ playSoundAtUnit: ROOT:humans/rebel/take.wav
 
 # the first tunnel makes the hold, the others look for it
 [hiddenAction_findHold]
-autoTrigger: if self.completed() and memory.hold == nullUnit
+autoTrigger: if memory.open >= 1 and memory.hold == nullUnit
 autoTriggerCheckRate: every4Frames
-setUnitMemory: hold = self.globalSearchForFirstUnit(withTag='avr_tunnelHold', relation='own'), exit = createMarker(self.x, self.y + 62, 0)
+setUnitMemory: hold = self.globalSearchForFirstUnit(withTag='avr_tunnelHold', relation='own'), exit = createMarker(self.x, self.y + 92, 0)
 
 [hiddenAction_makeHold]
-autoTrigger: if self.completed() and memory.hold == nullUnit and memory.exit != nullUnit and self.numberOfUnitsInTeam(withTag='avr_tunnelHold') < 1
+autoTrigger: if memory.open >= 1 and memory.hold == nullUnit and memory.exit != nullUnit and self.numberOfUnitsInTeam(withTag='avr_tunnelHold') < 1
 spawnUnits: avr_tunnelHold
 
 # in: one after the other
 [hiddenAction_down]
-autoTrigger: if self.transportingCount() > 0 and memory.hold != nullUnit and memory.hold.transportingCount() < ${slots}
+autoTrigger: if memory.open >= 1 and self.transportingCount() > 0 and memory.hold != nullUnit and memory.hold.transportingCount() < ${slots}
 fireTurretXAtGround: door
 fireTurretXAtGround_withTarget: unitref memory.hold
 
@@ -98,7 +93,7 @@ spawnEffects: CUSTOM:tunnelDust*3
 playSoundAtUnit: ROOT:humans/rebel/take.wav
 
 [hiddenAction_full]
-autoTrigger: if self.transportingCount() > 0 and memory.hold != nullUnit and memory.hold.transportingCount() >= ${slots}
+autoTrigger: if memory.open >= 1 and self.transportingCount() > 0 and memory.hold != nullUnit and memory.hold.transportingCount() >= ${slots}
 forceUnloadTransportNow: true
 
 [hiddenAction_allOut]
@@ -150,29 +145,11 @@ turnAcceleration: 0.1
 [decal_ground]
 order: 0.3
 layer: shadow
-image: shadow.png
+image: ROOT:humans/tunnel/shadow.png
 yOffsetAbsolute: 4
 xOffsetAbsolute: 5
 alwaysStartDirAtZero: true
 teamColors: false
-
-[decal_tunnel]
-hOffset: 0
-order: 1
-image: ROOT:humans/tunnel/tunnel_p.png
-imageScale: 0.5
-alwaysStartDirAtZero: true
-teamColors: false
-
-[decal_tunnelTeam0]
-yOffsetAbsolute: 14
-xOffsetAbsolute: -0.5
-hOffset: 0
-order: 1.0004
-image: ROOT:humans/tunnel/tunnel_t_km1_55_53x28.png
-imageScale: 0.5
-alwaysStartDirAtZero: true
-teamColors: true
 
 [effect_tunnelDust]
 image: ROOT:aliens/shared/dust.png
@@ -185,9 +162,9 @@ scaleTo: 0.8
 alpha: 0.6
 dirOffsetRandom: 180
 xOffsetAbsolute: 0
-yOffsetAbsolute: 44
-xOffsetRelativeRandom: 12
-yOffsetRelativeRandom: 6
+yOffsetAbsolute: 58
+xOffsetRelativeRandom: 26
+yOffsetRelativeRandom: 8
 xSpeedAbsoluteRandom: 0.4
 ySpeedAbsoluteRandom: 0.3
 drawUnderUnits: false

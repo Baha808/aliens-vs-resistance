@@ -1,7 +1,7 @@
 # =====================================================================
 #  THE FLIGHT of a drone that comes back: Anka, Bayraktar, Qarlygash. The slingshot (humans/shahed/slingshot.ini) spawns it, nobody can steer it.
 #
-#  memory.phase: 0 flies to the target, 1 is over it for ${stay} seconds, 2 comes back. home = the man at the slingshot, spot = where to, prey = whom.
+#  memory.phase: 0 flies to the target, 1 is over it until it has attacked once ([hiddenAction_attacked] in its own file), or for ${stay} seconds when it finds nobody, 2 comes back. home = the man at the slingshot, spot = where to, prey = whom.
 #  Every second and a half it tells him that it is still alive (avr_droneAlive). If he is gone or has folded up, it flies to a Drone Manufactory with
 #  room on the shelf. If there is none either, it crashes after crashTime seconds.
 #  Every drone has its own numbers: stay, near (how close it has to be to begin), circle (radius when it has nobody to attack)

@@ -5,6 +5,10 @@
 
 ![Aliens vs Resistance](pictures/logo.jpg)
 
+<p align="center">
+  <a href="https://github.com/Baha808/aliens-vs-resistance/blob/download/trailer.mp4"><img src="pictures/trailer.jpg" width="720" alt="Watch the trailer (1 minute)"></a>
+</p>
+
 # Aliens vs Resistance
 
 A mod for [Rusted Warfare](https://store.steampowered.com/app/647960/Rusted_Warfare__RTS/) with two new factions and six maps.
@@ -27,20 +31,24 @@ It needs Rusted Warfare 1.15 or newer. Everybody in a match needs the same versi
 ### Aliens
 Few units, and every one of them is a hero with abilities. Buildings drop from orbit, research unlocks new weapons.
 
-![Alien buildings](pictures/alien_base.jpg)
-![Judge](pictures/judge.jpg)
+![Alien base](pictures/alien_base.jpg)
+![Judge, Executor, Peacekeeper, Suppressor and Watcher](pictures/heroes.jpg)
 
 Units: Orbiter, Abductor, Enforcer, Gendarme, Peacekeeper, Executor, Oppressor, Suppressor, Watcher, Despot, Judge.
 
 ### Resistance
 Cheap fighters, trucks and tanks made of junk, and drones. They collect scrap from dead aliens and turn it against them. Their buildings can pack up into lorries and move, and their tunnels connect the whole map.
 
-![Tunnel](pictures/tunnel.jpg)
-![Drones on the slingshot](pictures/drones.jpg)
-![Command Center and the lorries of the koshu](pictures/command_center_and_lorries.jpg)
-![Naiman and Kipchak](pictures/naiman_and_kipchak.jpg)
-![Sarmat](pictures/sarmat.jpg)
-![Aspan](pictures/aspan.jpg)
+![Base of the Resistance](pictures/resistance_base.jpg)
+
+| | |
+|---|---|
+| ![Tunnel](https://github.com/Baha808/aliens-vs-resistance/raw/download/tunnel.gif) | ![Shahed drones](https://github.com/Baha808/aliens-vs-resistance/raw/download/drones.gif) |
+| Tunnels: come out behind them | Shaheds on a Stargate |
+| ![Oghuz digs in](https://github.com/Baha808/aliens-vs-resistance/raw/download/oghuz.gif) | ![Battle](https://github.com/Baha808/aliens-vs-resistance/raw/download/battle.gif) |
+| The Oghuz digs in and reaches 450 | Everything at once |
+
+![Convoy](pictures/convoy.jpg)
 
 Units: Field Engineer, Sarbaz, Ulan, Otshashar, Batyr, Mergen, Medic, Commissar, General, Drone Commander, Tank Commander, Shahed, Qarlygash, Anka, Bayraktar, Sarmat, Kipchak, Naiman, Aspan, Oghuz.
 
@@ -69,6 +77,10 @@ English, Russian and Kazakh.
 - `mod/` is the mod itself
 - `maps/` holds the maps and their preview pictures
 - `CHANGELOG.md` lists what changed in every version
+
+## Pictures and trailer
+
+The trailer, the moving pictures and the big pictures are staged scenes: real units, animations, effects, sounds and maps of the mod, put together outside the game.
 
 ## Thanks
 

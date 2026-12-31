@@ -3,6 +3,11 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.13.1 (31 December 2026)
+
+### Fixed
+- The button "Everybody out here" of the tunnels has its own icon. It showed a Shahed drone.
+
 ## 0.13.0 (31 December 2026)
 
 ### Changed

@@ -57,7 +57,7 @@ text_kk: Бәрі осы жерден шығады (%{memory.hold.transportingCo
 description: Lets everybody who is in the tunnels out in front of this entrance.
 description_ru: Выпускает всех, кто в туннелях, перед этим входом.
 description_kk: Жер астындағылардың бәрін осы кіреберістің алдынан шығарады.
-iconImage: ROOT:humans/shahed/icon_back.png
+iconImage: ROOT:humans/tunnel/icon_out.png
 displayType: action
 pos: 1
 buildSpeed: 0s

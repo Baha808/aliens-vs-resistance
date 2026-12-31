@@ -3,6 +3,11 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.14.2 (1 January 2027)
+
+### Removed
+- The Kazakh voices of the Resistance. They were computer voices and sounded like it. They come back when there are real recordings. Guns, engines, footsteps and all other sounds stay, the aliens keep their sounds too.
+
 ## 0.14.1 (31 December 2026)
 
 ### Changed

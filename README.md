@@ -83,6 +83,4 @@ The moving pictures and the big pictures are staged scenes: real units, animatio
 
 The Abductor's lift beam is based on the one in AEA, the mod by SkaarjLord and the AEA community.
 
-The Kazakh voices are computer voices trained by [Piper](https://github.com/rhasspy/piper) on the Kazakh TTS corpus of ISSAI, Nazarbayev University ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The lines were changed with radio and engine noise.
-
 Many sounds are put together from free recordings (CC0): packs by Kenney, from OpenGameArt and from Warfork, collected in [CC0-Public-Domain-Sounds](https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds), and gun recordings from freesound.org collected in [GunLib](https://github.com/Deases/GunLib).

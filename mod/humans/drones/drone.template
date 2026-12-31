@@ -169,5 +169,5 @@ drawUnderUnits: false
 image: ROOT:humans/shared/blank.png
 life: 2
 alpha: 0
-alsoPlaySound: ROOT:humans/shared/shell_hit.wav
+alsoPlaySound: ROOT:humans/shared/shell_hit_1.wav:0.63, ROOT:humans/shared/shell_hit_2.wav:0.63, ROOT:humans/shared/shell_hit_3.wav:0.63
 createWhenOffscreen: true

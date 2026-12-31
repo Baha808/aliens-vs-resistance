@@ -180,8 +180,8 @@ canAttackCondition: if not self.hasParent() and not self.tags(includes='avr_stun
 projectile: bullet
 canOnlyAttackUnitsWithoutTags: avr_unseen
 delay: 1s
-shoot_sound: pistol.wav
-shoot_sound_vol: 0.45
+shoot_sound: ROOT:humans/commissar/pistol.wav
+shoot_sound_vol: 0.35
 shoot_flame: CUSTOM:muzzle, CUSTOM:muzzleGlow
 shoot_light: #FFE0A0
 onShoot_triggerActions: shotPose

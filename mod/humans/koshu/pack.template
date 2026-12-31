@@ -30,7 +30,7 @@ isLockedMessage_kk: Алдымен мұнда жасалып жатқанды а
 setResourcesWithLogic: hp = max(1, self.hp * 0.5)
 alsoTriggerAction: koshuGo
 spawnEffects: CUSTOM:koshuDust*12
-playSoundAtUnit: ROOT:humans/shared/weld.wav
+playSoundAtUnit: ROOT:sounds/build/koshu.ogg:0.64
 ai_isDisabled: true
 
 [hiddenAction_koshuGo]
@@ -45,7 +45,7 @@ addResources: unsetFlag=18
 setUnitMemory: koshu = 1
 setResourcesWithLogic: hp = min(self.maxHp, self.hp * 2)
 spawnEffects: CUSTOM:koshuDust*12
-playSoundAtUnit: ROOT:humans/shared/weld.wav
+playSoundAtUnit: ROOT:sounds/build/koshu.ogg:0.64
 alsoQueueAction: koshuPutUp
 
 # nothing can be made here until it stands

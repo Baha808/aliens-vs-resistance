@@ -44,6 +44,8 @@ exit_moveAwayAmount: 40
 @memory hold: unit
 @memory exit: unit
 @memory dustT: float
+soundOnNewSelection: ROOT:sounds/build/tent_1.ogg:0.51, ROOT:sounds/build/tent_2.ogg:0.50
+soundOnDeath: ROOT:sounds/death/tent_1.ogg:0.72, ROOT:sounds/death/tent_2.ogg:0.71
 
 [graphics]
 image: ROOT:humans/tunnel/blank.png
@@ -68,7 +70,7 @@ isLockedMessage: Nobody is in the tunnels
 isLockedMessage_ru: В туннелях никого нет
 isLockedMessage_kk: Жер асты жолдарында ешкім жоқ
 temporarilyAddTags: avr_tunnelOut
-playSoundAtUnit: ROOT:humans/rebel/take.wav
+playSoundAtUnit: ROOT:sounds/build/door.ogg:0.56
 
 # the first tunnel makes the hold, the others look for it
 [hiddenAction_findHold]
@@ -90,7 +92,7 @@ fireTurretXAtGround_withTarget: unitref memory.hold
 autoTrigger: if self.transportingCount() > 0 and (self.timeAlive() - memory.dustT) > 0.4
 setUnitMemory: dustT = self.timeAlive()
 spawnEffects: CUSTOM:tunnelDust*3
-playSoundAtUnit: ROOT:humans/rebel/take.wav
+playSoundAtUnit: ROOT:sounds/build/tunnel_in.ogg:0.56
 
 [hiddenAction_full]
 autoTrigger: if memory.open >= 1 and self.transportingCount() > 0 and memory.hold != nullUnit and memory.hold.transportingCount() >= ${slots}

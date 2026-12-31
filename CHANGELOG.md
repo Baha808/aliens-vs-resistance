@@ -3,6 +3,21 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.14.0 (31 December 2026)
+
+### Added
+- **The Resistance speaks Kazakh**: 79 short lines when you select someone, send him somewhere or order an attack. Sarbazes, Field Engineers, Medics, Mergens, Batyrs, Ulans, Otshashars, commanders, drone carriers and the crews of the vehicles all have their own.
+- **Aliens answer** in sounds of their own, dull through the helmet. The big exosuits are deeper, the ships hum and click.
+- **Footsteps** of all exosuits, exactly when a foot comes down.
+- **Engines**: every vehicle, the lorry and the three small drones have their own. The alien ships hum.
+- **Deaths**: people, vehicles, tents, exosuits, ships and alien buildings each fall apart with their own sounds.
+- **Buildings**: tents and tools when you select them, the door when somebody comes out, packing up for the koshu, digging and entering a tunnel.
+
+### Changed
+- The Resistance starts with 4 Field Engineers instead of 2. The Ulan is still there.
+- All guns, launchers and explosions of both sides are new. Those of the Resistance are made from real recordings. Most have three versions that alternate, so a long fight doesn't sound like one sample over and over.
+- All sounds have one common scale of loudness: the AK-47, welding and the slingshot were hardly heard before.
+
 ## 0.13.1 (31 December 2026)
 
 ### Fixed

@@ -27,6 +27,10 @@ canRepairBuildings: false
 canRepairUnits: false
 autoRepair: false
 @global koshuBuilding: avr_barracks
+soundOnDeath: ROOT:sounds/death/vehicle_1.ogg:0.64, ROOT:sounds/death/vehicle_2.ogg:0.64
+soundOnNewSelection: ROOT:sounds/voice/kk/crew_sel_1.ogg:0.71, ROOT:sounds/voice/kk/crew_sel_2.ogg:0.71, ROOT:sounds/voice/kk/crew_sel_3.ogg:0.71
+soundOnMoveOrder: ROOT:sounds/voice/kk/crew_move_1.ogg:0.71, ROOT:sounds/voice/kk/crew_move_2.ogg:0.71, ROOT:sounds/voice/kk/crew_move_3.ogg:0.71
+@memory motorT: float
 
 [hiddenAction_koshuThere]
 autoTrigger: if self.hasActiveWaypoint(type='build') and self.activeWaypointTarget != nullUnit and distanceBetween(self, self.activeWaypointTarget) < 45 and self.queueSize(withActionTag='avr_koshuUnpack') < 1 and not self.tags(includes='avr_stunned') and self.activeWaypointTarget.getAsMarker.nearestUnit(withinRange=50, withTag='avr_building', relation='any') == nullUnit
@@ -233,3 +237,10 @@ stack_hOffset: 1.2
 hOffset: 22.2
 teamColors: false
 yOffsetAbsolute: select(self.isMoving(), 0.5 * sin(self.timeAlive() * 1400), 0)
+
+#---------------------- engine: a piece of sound every 1.05 seconds, the edges are soft and overlap
+[hiddenAction_motorSound]
+autoTrigger: if self.isMoving() and (self.timeAlive() - memory.motorT) >= 1.05
+autoTriggerCheckRate: every4Frames
+setUnitMemory: motorT = self.timeAlive()
+playSoundAtUnit: ROOT:sounds/engine/lorry_1.ogg:0.24, ROOT:sounds/engine/lorry_2.ogg:0.24

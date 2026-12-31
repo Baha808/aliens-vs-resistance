@@ -1,0 +1,113 @@
+# =====================================================================
+#  THE FLIGHT of a drone that comes back: Anka, Bayraktar, Qarlygash. The slingshot (humans/shahed/slingshot.ini) spawns it, nobody can steer it.
+#
+#  memory.phase: 0 flies to the target, 1 is over it for ${stay} seconds, 2 comes back. home = the man at the slingshot, spot = where to, prey = whom.
+#  Every second and a half it tells him that it is still alive (avr_droneAlive). If he is gone or has folded up, it flies to a Drone Manufactory with
+#  room on the shelf. If there is none either, it crashes after crashTime seconds.
+#  Every drone has its own numbers: stay, near (how close it has to be to begin), circle (radius when it has nobody to attack)
+# =====================================================================
+
+[core]
+canNotBeGivenOrdersByPlayer: true
+ignoreInUnitCapCalculation: true
+@global crashTime: 20
+# it looks for enemies that close to the spot
+@global hunt: 350
+@memory home: unit
+@memory spot: unit
+@memory prey: unit
+@memory dest: unit
+@memory goal: unit
+@memory phase: float
+@memory overT: float
+@memory backT: float
+@memory beatT: float
+@memory wayT: float
+@memory far: float
+@memory gone: float
+updateUnitMemory: far=select(memory.phase > 1.5, select(memory.dest != nullUnit, max(1, distanceBetween(self, memory.dest)), 9999), select(memory.spot != nullUnit, max(1, distanceBetween(self, memory.spot)), 9999))
+updateUnitMemoryRate: 0.05s
+
+# customTarget1 = the slingshot (spawnSource=self)
+[hiddenAction_start]
+autoTriggerOnEvent: created
+requireConditional: if self.timeAlive() < 0.15
+setUnitMemory: home = customTarget1, spot = customTarget1.readUnitMemory('spot', type='unit'), prey = customTarget1.readUnitMemory('prey', type='unit')
+
+[hiddenAction_beat]
+autoTrigger: if memory.home != nullUnit and (self.timeAlive() - memory.beatT) > 1.5
+setUnitMemory: beatT = self.timeAlive()
+sendMessageTo: memory.home
+sendMessageWithTags: avr_droneAlive
+
+#---------------------- 0: there. The order goes 150 pixels past it, a unit brakes in front of the end of its order
+[hiddenAction_follow]
+autoTrigger: if memory.phase < 0.5 and memory.prey != nullUnit and memory.prey.hp > 0 and (self.timeAlive() - memory.wayT) > 0.3
+setUnitMemory: spot = createMarker(memory.prey.x, memory.prey.y, 0)
+
+[hiddenAction_there]
+autoTrigger: if memory.phase < 0.5 and memory.spot != nullUnit and (self.timeAlive() - memory.wayT) > 0.4
+setUnitMemory: wayT = self.timeAlive(), goal = createMarker(self.x + ((memory.spot.x - self.x) * (1 + (150 / max(20, memory.far)))), self.y + ((memory.spot.y - self.y) * (1 + (150 / max(20, memory.far)))), 0)
+alsoTriggerAction: toGoal
+
+[hiddenAction_toGoal]
+buildSpeed: 0s
+clearAllWaypoints: true
+addWaypoint_type: move
+addWaypoint_target_fromReference: memory.goal
+
+[hiddenAction_over]
+autoTrigger: if memory.phase < 0.5 and self.timeAlive() > 0.5 and memory.far < ${near}
+setUnitMemory: phase = 1, overT = self.timeAlive(), wayT = 0
+clearAllWaypoints: true
+
+#---------------------- 1: over it
+# round and round: a bit further on the circle than it is now
+[hiddenAction_round]
+autoTrigger: if memory.phase > 0.5 and memory.phase < 1.5 and memory.spot != nullUnit and (self.tags(includes='avr_scout') or memory.prey == nullUnit or memory.prey.hp <= 0) and (self.timeAlive() - memory.wayT) > 0.12
+setUnitMemory: wayT = self.timeAlive(), goal = createMarker(memory.spot.x + ((((self.x - memory.spot.x) * 0.6) - ((self.y - memory.spot.y) * 0.8)) * ${circle} / memory.far), memory.spot.y + ((((self.x - memory.spot.x) * 0.8) + ((self.y - memory.spot.y) * 0.6)) * ${circle} / memory.far), 0)
+alsoTriggerAction: toGoal
+
+[hiddenAction_enough]
+autoTrigger: if memory.phase > 0.5 and memory.phase < 1.5 and (self.timeAlive() - memory.overT) >= ${stay}
+setUnitMemory: phase = 2, wayT = 0, backT = self.timeAlive(), prey = nullUnit
+clearAllWaypoints: true
+
+#---------------------- 2: back
+[hiddenAction_toHome]
+autoTrigger: if memory.phase > 1.5 and memory.home != nullUnit and memory.home.hp > 0 and memory.home.tags(includes='avr_slingWaits') and (self.timeAlive() - memory.wayT) > 0.5
+setUnitMemory: wayT = self.timeAlive(), dest = memory.home, backT = self.timeAlive()
+alsoTriggerAction: toDest
+
+[hiddenAction_toShelf]
+autoTrigger: if memory.phase > 1.5 and (memory.home == nullUnit or memory.home.hp <= 0 or not memory.home.tags(includes='avr_slingWaits')) and (self.timeAlive() - memory.wayT) > 0.5
+setUnitMemory: wayT = self.timeAlive(), dest = self.globalSearchForFirstUnit(withTag='avr_shahedRoom', relation='own')
+alsoTriggerAction: toDest
+
+[hiddenAction_toDest]
+buildSpeed: 0s
+requireConditional: if memory.dest != nullUnit
+setUnitMemory: backT = self.timeAlive()
+clearAllWaypoints: true
+addWaypoint_type: move
+addWaypoint_target_fromReference: memory.dest
+
+[hiddenAction_land]
+autoTrigger: if memory.phase > 1.5 and memory.gone < 1 and memory.dest != nullUnit and memory.far < 34 and (self.timeAlive() - memory.backT) < 2
+setUnitMemory: gone = 1
+sendMessageTo: memory.dest
+sendMessageWithTags: avr_droneBack, ${shelfTag}
+alsoQueueAction: vanish
+
+[hiddenAction_vanish]
+buildSpeed: 0.05s
+highPriorityQueue: true
+deleteSelf: true
+
+# nowhere to go
+[hiddenAction_crash]
+autoTrigger: if memory.phase > 1.5 and memory.gone < 1 and (self.timeAlive() - memory.backT) > ${crashTime}
+setResourcesWithLogic: hp = 0
+
+[movement]
+moveSlidingMode: false

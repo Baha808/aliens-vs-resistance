@@ -1,11 +1,11 @@
 # =====================================================================
-#  WHAT THE FLYING DRONES OF THE RESISTANCE SHARE - Anka and Bayraktar (anka.ini, bayraktar.ini). Built in the Drone Manufactory.
+#  WHAT THE FLYING DRONES OF THE RESISTANCE SHARE - Anka, Bayraktar and Qarlygash (recon.ini). How they fly there and back: flight.template
 #
 #  INVISIBLE: while nobody of the enemy is closer than showRange a drone is its second form, anka_hidden.ini or bayraktar_hidden.ini. Enemies can't
 #  see that one and can't shoot at it, you see it half transparent. The Shahed does the same (humans/shahed/shahed_hidden.ini).
 #  Units with the tag avr_shortSight (bombs, strikes and so on) don't count as somebody.
 #
-#  Tag avr_airDrone: takes 1 supply (humans/shared/supply.template).
+#  They are the equipment of a man: no supply, nobody can steer them.
 # =====================================================================
 [core]
 class: CustomUnitMetadata

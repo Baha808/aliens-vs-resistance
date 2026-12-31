@@ -28,20 +28,20 @@ It needs Rusted Warfare 1.15 or newer. Everybody in a match needs the same versi
 Few units, and every one of them is a hero with abilities. Buildings drop from orbit, research unlocks new weapons.
 
 ![Alien buildings](pictures/alien_base.jpg)
-![Judge, Suppressor and an Oghuz in siege mode](pictures/judge_and_suppressor.jpg)
+![Judge](pictures/judge.jpg)
 
 Units: Orbiter, Abductor, Enforcer, Gendarme, Peacekeeper, Executor, Oppressor, Suppressor, Watcher, Despot, Judge.
 
 ### Resistance
-Cheap fighters, trucks and tanks made of junk, and drones. They collect scrap from dead aliens and turn it against them. Their buildings can pack up into lorries and move.
+Cheap fighters, trucks and tanks made of junk, and drones. They collect scrap from dead aliens and turn it against them. Their buildings can pack up into lorries and move, and their tunnels connect the whole map.
 
-![Anka and Bayraktar](pictures/anka_and_bayraktar.png)
+![Tunnel and the drones on the slingshot](pictures/tunnel_and_drones.jpg)
 ![Command Center and the lorries of the koshu](pictures/command_center_and_lorries.jpg)
 ![Naiman and Kipchak](pictures/naiman_and_kipchak.jpg)
 ![Sarmat](pictures/sarmat.jpg)
 ![Aspan](pictures/aspan.jpg)
 
-Units: Field Engineer, Sarbaz, Ulan, Otshashar, Batyr, Mergen, Medic, Commissar, General, Drone Commander, Tank Commander, Shahed, Anka, Bayraktar, Sarmat, Kipchak, Naiman, Aspan, Oghuz.
+Units: Field Engineer, Sarbaz, Ulan, Otshashar, Batyr, Mergen, Medic, Commissar, General, Drone Commander, Tank Commander, Shahed, Qarlygash, Anka, Bayraktar, Sarmat, Kipchak, Naiman, Aspan, Oghuz.
 
 ## Maps
 

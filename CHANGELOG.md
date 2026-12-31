@@ -3,6 +3,24 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.12.0 (31 December 2026)
+
+### Added
+- **Tunnel**, put up by Field Engineers (500 credits, 1200 health): all tunnels of a player are one. People on foot and vehicles go into one and come out of any other, no matter how far away, up to 20 at a time. When the last tunnel is destroyed, everybody inside is lost.
+- **Qarlygash** ("swallow"), a recon drone out of plywood (200 credits): circles over a place for 5 seconds, sees very far, then comes back.
+- **Launch at a spot**, a new button for everybody with a drone: sends it to a place up to 2000 away, also one that you can't see.
+
+### Changed
+- **Anka and Bayraktar** are no units of their own any more. They wait on the shelf of the Drone Manufactory like the Shahed, a Sarbaz or an Otshashar takes one on his back and launches it with the slingshot, up to 2000 far. They attack for 20 seconds, come back to him, and can be launched again after 5 seconds. If he is gone, they fly to a Drone Manufactory.
+  - Anka: 800 credits instead of 1000. Bayraktar: 650 instead of 900. Neither takes supply any more.
+  - The shelf has 6 places for all kinds of drones together.
+- **Judge** drawn again: a tall exosuit in the style of the others, with the same head. New animations: long steps with swinging arms, launchers that fold up from his back, aiming, the kick of the cannon, throwing turrets, launching drones, pointing, holding the cannon up, typing on his wrist, looking around, landing. His turrets and drones have the same violet metal.
+- He turns to the click before he throws a turret, and lets go of it when his arm is all the way forward.
+- **Oghuz, dug in**: fires a big shell that you can see all the way, with a new muzzle blast, a new impact and its own sounds.
+
+### Fixed
+- Judge: his body came off his legs while he walked one way and aimed another.
+
 ## 0.11.0 (31 December 2026)
 
 ### Added

@@ -1,0 +1,34 @@
+name: Discord
+# A new file discord/<version>.md is posted in the Discord channel exactly as it is written there. The address of the channel is the secret
+# DISCORD_WEBHOOK. "Run workflow" posts the newest one again.
+on:
+  push:
+    branches: [main]
+    paths: ['discord/*.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Post the new version
+        env:
+          HOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          V=$(grep -m1 -oE '^## [0-9]+(\.[0-9]+)+' CHANGELOG.md | cut -c4-); F="discord/$V.md"
+          [ -f "$F" ] || { echo "no $F, nothing to post"; exit 0; }
+          if [ "$EVENT" = push ] && ! git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- "$F" | grep -q .; then echo "$F is not new, nothing to post"; exit 0; fi
+          [ -n "$HOOK" ] || { echo "::error::The secret DISCORD_WEBHOOK is missing"; exit 1; }
+          HOOK=$(printf %s "$HOOK" | tr -d '[:space:]')
+          # flag 4: no previews of the links. Nobody is pinged
+          jq -Rs '{content: ., flags: 4, allowed_mentions: {parse: []}}' "$F" > body.json
+          C=$(curl -sS -o answer.json -w '%{http_code}' -H 'Content-Type: application/json' -d @body.json "$HOOK?wait=true")
+          if [ "$C" != 200 ]; then echo "::error::Discord answered $C: $(jq -r '.message // empty' answer.json 2>/dev/null)"; exit 1; fi
+          echo "posted $V"

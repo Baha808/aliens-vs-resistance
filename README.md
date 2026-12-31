@@ -77,6 +77,7 @@ English, Russian and Kazakh.
 - `mod/` is the mod itself
 - `maps/` holds the maps and their preview pictures
 - `CHANGELOG.md` lists what changed in every version
+- `discord/` holds the short messages that are posted in Discord
 
 ## Pictures and trailer
 

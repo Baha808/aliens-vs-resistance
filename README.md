@@ -6,7 +6,7 @@
 ![Aliens vs Resistance](pictures/logo.jpg)
 
 <p align="center">
-  <a href="https://github.com/Baha808/aliens-vs-resistance/blob/download/trailer.mp4"><img src="pictures/trailer.jpg" width="720" alt="Watch the trailer (1 minute)"></a>
+  <a href="https://cdn.jsdelivr.net/gh/Baha808/aliens-vs-resistance@e61e80b50ff48cceda031608530f377a1ac4dc37/trailer.mp4"><img src="pictures/trailer.jpg" width="720" alt="Watch the trailer (1 minute)"></a>
 </p>
 
 # Aliens vs Resistance

@@ -3,6 +3,14 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.14.1 (31 December 2026)
+
+### Changed
+- **Oghuz, dug in**: no big shell that you can watch any more. The shot is far louder than when it drives, with a second, deep thunder behind it, the whole tank shakes on its legs, and the hit throws up more earth and a wave of dust. Damage and range are the same.
+- **Legs of the Oghuz**: they lie folded along its sides all the time, swing out on their hinges, get longer and step down. Before they came out of nowhere.
+- **Tunnel** drawn again, both sides: a ramp with boards goes down under a low arch, earth is thrown up around it. A third smaller than before, a Sarmat still fits through. The end is hidden under grass and branches.
+- Anka: 550 credits instead of 800.
+
 ## 0.14.0 (31 December 2026)
 
 ### Added

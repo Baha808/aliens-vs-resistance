@@ -5,7 +5,7 @@
 #  HOW IT WORKS (like the extractors of the GET in AEA Unlimited): whoever goes in is put into a box at once (box.ini), and the box into the one hold that
 #  all tunnels of a player share (hold.ini). The button puts the tag avr_tunnelOut on this tunnel, then the hold throws all its boxes out in front
 #  of it (memory.exit), and they open there. The tag goes away when the hold is empty.
-#  memory.open = 1: finished. Pictures: sp/tunnel2.py, three next to each other: a hole, the frame, finished
+#  memory.open = 1: finished. Pictures: sp/tunnel3.py, three next to each other: a hole, the frame, finished
 #
 #  EASY TO TUNE: price, maxHp, slots (also in hold.ini)
 # =====================================================================
@@ -23,10 +23,10 @@ mass: 20000
 isBuilding: true
 isBio: false
 # wide enough for vehicles. The way down in front of it stays free
-footprint: -3,-3,3,1
-constructionFootprint: -3,-3,3,4
-radius: 62
-displayRadius: 80
+footprint: -2,-2,2,1
+constructionFootprint: -2,-2,2,3
+radius: 46
+displayRadius: 60
 fogOfWarSightRange: 15
 numBitsOnDeath: 10
 autoTriggerCooldownTime: 0.1s
@@ -39,7 +39,7 @@ transportUnitsAddUnloadOption: false
 transportUnitsRequireTag: avr_human
 transportUnitsKillOnDeath: false
 exit_x: 0
-exit_y: 86
+exit_y: 62
 exit_moveAwayAmount: 40
 @memory hold: unit
 @memory exit: unit
@@ -76,7 +76,7 @@ playSoundAtUnit: ROOT:sounds/build/door.ogg:0.56
 [hiddenAction_findHold]
 autoTrigger: if memory.open >= 1 and memory.hold == nullUnit
 autoTriggerCheckRate: every4Frames
-setUnitMemory: hold = self.globalSearchForFirstUnit(withTag='avr_tunnelHold', relation='own'), exit = createMarker(self.x, self.y + 92, 0)
+setUnitMemory: hold = self.globalSearchForFirstUnit(withTag='avr_tunnelHold', relation='own'), exit = createMarker(self.x, self.y + 68, 0)
 
 [hiddenAction_makeHold]
 autoTrigger: if memory.open >= 1 and memory.hold == nullUnit and memory.exit != nullUnit and self.numberOfUnitsInTeam(withTag='avr_tunnelHold') < 1
@@ -164,8 +164,8 @@ scaleTo: 0.8
 alpha: 0.6
 dirOffsetRandom: 180
 xOffsetAbsolute: 0
-yOffsetAbsolute: 58
-xOffsetRelativeRandom: 26
+yOffsetAbsolute: 36
+xOffsetRelativeRandom: 20
 yOffsetRelativeRandom: 8
 xSpeedAbsoluteRandom: 0.4
 ySpeedAbsoluteRandom: 0.3

@@ -10,6 +10,7 @@ work, written afterwards. Names are the ones used today, with the older name in 
 
 ### Fixed
 - The Lift Beam of the Abductor did nothing. It now takes the own exosuit, vehicle or soldier that is the nearest to the click, and says so when there is none.
+- **Judge**: he turned only his guns to the target, not his body, and so he often fired with his back to it. Now the whole upper body turns with them, like on all other exosuits.
 
 ## 0.14.3 (1 January 2027)
 

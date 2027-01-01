@@ -3,6 +3,11 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.14.3 (1 January 2027)
+
+### Changed
+- **Lift Beam and Drop Beam of the Abductor** look and sound like the Abduction Beam of the Despot now: a beam from above, light on the ground, sparks and a flash. The beam is there 0.6 seconds before the unit is picked up or put down. Range and price are the same.
+
 ## 0.14.2 (1 January 2027)
 
 ### Removed

@@ -23,6 +23,9 @@
 
 [core]
 @global siteFinal: NONE
+# what a computer player pays for it, the same as price (aliens/computer/base.template). 0 = it is paid already
+@global sitePrice: 0
+@memory aiPaid: float
 @global siteTime: 20
 @global siteHpStart: 80
 @global siteHpTick: 18
@@ -65,6 +68,18 @@ moveAccelerationSpeed: 0.01
 moveDecelerationSpeed: 0.01
 maxTurnSpeed: 0
 turnAcceleration: 0.1
+
+# the game's own AI doesn't place sites, aliens/computer does it
+[ai]
+disableUse: true
+
+# a site of a computer player appears without an order: it takes its price and starts to fall
+[hiddenAction_aiPays]
+autoTrigger: if self.isControlledByAI() and not self.isOnNeutralTeam() and memory.aiPaid < ${sitePrice}
+autoTriggerCheckRate: every4Frames
+buildSpeed: 0s
+setUnitMemory: aiPaid = ${sitePrice}, dropStart = select(memory.dropStart > 0, memory.dropStart, self.timeAlive() + 0.01)
+setResourcesWithLogic: avr_energy = max(0.01, self.resource.avr_energy - ${sitePrice})
 
 #---------------------- 1. falling
 [hiddenAction_placed]

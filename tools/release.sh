@@ -9,4 +9,8 @@ printf '\n---\n**Install:** put `Aliens.vs.Resistance.rwmod` into `Rusted Warfar
 rm -f "$OUT"/*.rwmod "$OUT"/*.zip
 (cd mod && zip -q -9 -r "$OUT/Aliens.vs.Resistance.rwmod" .)
 (cd maps && zip -q -9 -r "$OUT/Aliens.vs.Resistance.maps.zip" .)
+# The game finds the mod only if mod-info.txt lies directly in the .rwmod, not in a folder inside it
+unzip -Z1 "$OUT/Aliens.vs.Resistance.rwmod" mod-info.txt >/dev/null 2>&1 || { echo "mod-info.txt is not at the top of the .rwmod"; exit 1; }
+for F in "$OUT"/*.rwmod "$OUT"/*.zip; do unzip -tqq "$F"; done
+echo "maps: $(unzip -Z1 "$OUT/Aliens.vs.Resistance.maps.zip" | grep -c '\.tmx$')"
 echo "$V" > "$OUT/version.txt"; echo "version $V"

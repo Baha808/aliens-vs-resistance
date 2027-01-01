@@ -1,10 +1,8 @@
 name: Discord
 # A new file discord/<version>.md is posted in the Discord channel exactly as it is written there. The address of the channel is the secret
-# DISCORD_WEBHOOK. "Run workflow" posts the newest one again.
+# DISCORD_WEBHOOK. "Run workflow" posts the newest one again. release.yml starts this when the files are ready to download.
 on:
-  push:
-    branches: [main]
-    paths: ['discord/*.md']
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read

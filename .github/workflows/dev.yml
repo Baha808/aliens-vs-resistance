@@ -1,0 +1,53 @@
+name: DEV build
+# The build for testing: main with all open pull requests on top. It is made again whenever one of them or main changes, and
+# always lies under the same address, the pre-release "dev". It is not posted in Discord.
+# tools/Play Aliens vs Resistance.bat puts it into the game.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, closed]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+concurrency:
+  group: dev-build
+  cancel-in-progress: true
+jobs:
+  dev:
+    runs-on: ubuntu-latest
+    # a pull request from a copy of the repository may not write here
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # also for a pull request: its own version of this file and the tools, main comes from it anyway
+          fetch-depth: 0
+      - name: Put the open pull requests together
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" > "$RUNNER_TEMP/pulls.json"
+          cp tools/merge_open.sh "$RUNNER_TEMP/"
+          git checkout -q --detach origin/main
+          bash "$RUNNER_TEMP/merge_open.sh" "$RUNNER_TEMP/pulls.json" "$RUNNER_TEMP/list.md"
+      - name: Build the files
+        run: bash tools/release.sh out "DEV build $GITHUB_RUN_NUMBER, $(TZ=Asia/Qyzylorda date '+%-d %B %Y %H:%M')"
+      - name: Publish as the pre-release "dev"
+        run: |
+          { echo "For testing. It changes all the time and can be broken. To play normally, take the [newest release](https://github.com/$GITHUB_REPOSITORY/releases/latest)."
+            echo; echo "Build $GITHUB_RUN_NUMBER: everything on main and these open pull requests:"; echo
+            cat "$RUNNER_TEMP/list.md"; } > dev.md
+          SHA=$(git rev-parse origin/main)
+          if gh release view dev >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/dev" -f sha="$SHA" -F force=true > /dev/null
+            gh release edit dev --title "Aliens vs Resistance DEV" --notes-file dev.md --prerelease
+            gh release upload dev out/*.rwmod out/*.zip --clobber
+          else
+            gh release create dev --target "$SHA" --title "Aliens vs Resistance DEV" --notes-file dev.md --prerelease out/*.rwmod out/*.zip
+          fi

@@ -75,6 +75,17 @@ English, Russian and Kazakh.
 - `CHANGELOG.md` lists what changed in every version
 - `discord/` holds the short messages that are posted in Discord
 
+## DEV build and release
+
+| | DEV build | Release |
+|---|---|---|
+| Name in the mods menu | Aliens vs Resistance DEV | Aliens vs Resistance v0.14.3 |
+| What is inside | `main` and all open pull requests | a finished version |
+| When it is made | by itself, on every change | with a new version in `CHANGELOG.md` |
+| Where | [pre-release "dev"](https://github.com/Baha808/aliens-vs-resistance/releases/tag/dev) | buttons at the top, [releases](https://github.com/Baha808/aliens-vs-resistance/releases/latest), Discord |
+
+To test without downloading anything by hand, put [Play Aliens vs Resistance.bat](tools/Play%20Aliens%20vs%20Resistance.bat) into `Rusted Warfare/mods/units` and start the game with it. It gets the newest DEV build and the newest release first. Turn on only one of the two in the mods menu, they contain the same units. Maps are not updated by it.
+
 ## Publishing a new version
 
 1. Change the mod in `mod/`. New or changed maps go into `maps/`, each `.tmx` with its `_map.png`. A new map gets into the download by itself, only the list of maps above is written by hand.

@@ -10,7 +10,7 @@
 A mod for [Rusted Warfare](https://store.steampowered.com/app/647960/Rusted_Warfare__RTS/) with two new factions and six maps.
 Aliens have colonized the Earth. What is left of humanity fights back with whatever it can weld together.
 
-**Work in progress.** Balance changes often. There is a first, simple computer opponent: it always plays the aliens, and it is no match for a friend yet.
+**Work in progress.** Balance changes often and there is no computer opponent for the two factions yet, so play it with friends.
 
 ## Install
 

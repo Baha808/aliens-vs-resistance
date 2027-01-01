@@ -3,6 +3,11 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## Unreleased
+
+### Fixed
+- The Lift Beam of the Abductor did nothing. It now takes the own exosuit, vehicle or soldier that is the nearest to the click, and says so when there is none.
+
 ## 0.14.3 (1 January 2027)
 
 ### Changed

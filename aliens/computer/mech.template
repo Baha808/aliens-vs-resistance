@@ -15,6 +15,8 @@
 # how far away the rocks can be that it shoots when it is stuck, and how far away an enemy can be that it attacks while it guards
 @global aiRockRange: 170
 @global aiGuardRange: 500
+# the game refuses to load a nearestUnit() with more than 1500
+@global aiSearch: 1500
 @memory aiNext: float
 # not before this time it takes points again
 @memory aiRest: float
@@ -39,7 +41,7 @@ autoTrigger: if self.isControlledByAI() and (self.timeAlive() >= memory.aiNext o
 autoTriggerCheckRate: every8Frames
 buildSpeed: 0s
 setUnitMemory: aiNext = self.timeAlive() + 2, aiStill = select((memory.aiFar > ${aiStay} or (self.globalTeamTags(includes='avr_aiAttack') and not self.tags(includes='avr_aiCap'))) and max(max((self.x - memory.aiX), (memory.aiX - self.x)), max((self.y - memory.aiY), (memory.aiY - self.y))) < 12, memory.aiStill + 1, 0), aiRock = self.nearestUnit(withinRange=${aiRockRange}, withTag='avr_rock', relation='any')
-alsoTriggerAction: aiHere, aiBecomeCapper, aiFindPoint, aiFindFoePoint, aiMeasure, aiNoPoint, aiGoPoint, aiGoRock, aiGoElse, aiGuard, aiGoFight
+alsoTriggerAction: aiHere, aiBecomeCapper, aiFindPoint, aiFindFarPoint, aiFindFoePoint, aiFindFarFoePoint, aiMeasure, aiNoPoint, aiGoPoint, aiGoRock, aiGoElse, aiGuard, aiGoFight
 
 [hiddenAction_aiHere]
 buildSpeed: 0s
@@ -51,15 +53,26 @@ requireConditional: if not self.tags(includes='avr_aiCap') and self.timeAlive() 
 temporarilyAddTags: avr_aiCap
 
 #---------------------- taking points: it stays while the point next to it is neutral or belongs to an enemy
+# first a neutral point, then one of an enemy. nearestUnit only looks up to ${aiSearch} far, beyond that any point of the map will do
 [hiddenAction_aiFindPoint]
 buildSpeed: 0s
 requireConditional: if self.tags(includes='avr_aiCap')
-setUnitMemory: aiGoal = self.nearestUnit(withinRange=9000, withTag='avr_openPoint', relation='any')
+setUnitMemory: aiGoal = self.nearestUnit(withinRange=${aiSearch}, withTag='avr_openPoint', relation='any')
+
+[hiddenAction_aiFindFarPoint]
+buildSpeed: 0s
+requireConditional: if self.tags(includes='avr_aiCap') and memory.aiGoal == nullUnit
+setUnitMemory: aiGoal = self.globalSearchForFirstUnit(withTag='avr_openPoint', relation='any')
 
 [hiddenAction_aiFindFoePoint]
 buildSpeed: 0s
 requireConditional: if self.tags(includes='avr_aiCap') and memory.aiGoal == nullUnit
-setUnitMemory: aiGoal = self.nearestUnit(withinRange=9000, withTag='avr_point', relation='enemy')
+setUnitMemory: aiGoal = self.nearestUnit(withinRange=${aiSearch}, withTag='avr_point', relation='enemy')
+
+[hiddenAction_aiFindFarFoePoint]
+buildSpeed: 0s
+requireConditional: if self.tags(includes='avr_aiCap') and memory.aiGoal == nullUnit
+setUnitMemory: aiGoal = self.globalSearchForFirstUnit(withTag='avr_point', relation='enemy')
 
 [hiddenAction_aiMeasure]
 buildSpeed: 0s

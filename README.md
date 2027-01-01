@@ -70,19 +70,34 @@ English, Russian and Kazakh.
 
 ## What is where
 
-- `mod/` is the mod itself
+- The mod itself lies at the top: `aliens/`, `humans/`, `map_objects/`, `strategic_point/`, `start/`, `sounds/`, `emblems/`, `testing/`, `all-units.template` and `mod-info.txt`
 - `maps/` holds the maps and their preview pictures
 - `CHANGELOG.md` lists what changed in every version
 - `discord/` holds the short messages that are posted in Discord
 
-## Publishing a new version
+## Two branches
 
-1. Change the mod in `mod/`. New or changed maps go into `maps/`, each `.tmx` with its `_map.png`. A new map gets into the download by itself, only the list of maps above is written by hand.
-2. Write the new version at the top of `CHANGELOG.md`, for example `## 0.15.0 (5 January 2027)`, with what changed below it.
-3. For a post in Discord, add `discord/0.15.0.md`. Without that file nothing is posted.
-4. Bring it all to `main` together.
+| | `dev` | `main` |
+|---|---|---|
+| For | testing, all changes go here | releases |
+| Name in the mods menu | Aliens vs Resistance DEV | Aliens vs Resistance v0.14.3 |
+| A change | is there after a pull, nothing gets published | with a new version: release, download buttons and Discord |
 
-GitHub does the rest in about a minute: the release with the `.rwmod` and the maps, the files behind the two buttons at the top, then the post in Discord. Without a new version number in `CHANGELOG.md` nothing is published, also no new maps.
+### Testing with GitHub Desktop
+
+1. File, Clone repository, `Baha808/aliens-vs-resistance`. The local path has to be in `Rusted Warfare/mods/units`.
+2. Choose the branch `dev` at the top.
+3. From then on: "Fetch origin", "Pull origin", then start the game or reload the mods.
+
+Turn on either the DEV version or a release in the mods menu, not both. They contain the same units.
+
+### Publishing a new version
+
+1. On `dev`, write the new version at the top of `CHANGELOG.md`, for example `## 0.15.0 (5 January 2027)`, with everything that changed since the last one. Until then changes can be collected there under `## Unreleased`.
+2. For a post in Discord, add `discord/0.15.0.md`. Without that file nothing is posted.
+3. Merge `dev` into `main`.
+
+GitHub does the rest in about a minute: the release with the `.rwmod` and the maps, the files behind the two buttons at the top, then the post in Discord. Without a new version number in `CHANGELOG.md` nothing is published. New maps in `maps/` (`.tmx` and `_map.png`) get into the download by themselves, only the list of maps above is written by hand.
 
 ## Pictures
 

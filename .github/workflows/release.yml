@@ -1,8 +1,11 @@
 name: Release
-# A new version at the top of CHANGELOG.md becomes a release with the mod and the maps to download.
+# A new version at the top of CHANGELOG.md becomes a release with the mod and the maps to download. After that the branch
+# "download" gets the same files, and only then the new version is posted in Discord, because the post links to them.
+# A pull request only builds the files, to see that it works. It publishes nothing.
 on:
   push:
     branches: [main]
+  pull_request:
 permissions:
   contents: write
 jobs:
@@ -13,9 +16,27 @@ jobs:
       - name: Build the files
         run: bash tools/release.sh out
       - name: Publish, if this version is new
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=$(cat out/version.txt)
           if gh release view "v$V" >/dev/null 2>&1; then echo "v$V is out already"; exit 0; fi
           gh release create "v$V" --target "$GITHUB_SHA" --title "Aliens vs Resistance $V" --notes-file out/notes.md out/*.rwmod out/*.zip
+      - name: Update the download branch
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          # the files of the release, not the ones built above: main can be ahead of the newest version
+          V=$(cat out/version.txt); gh release download "v$V" --dir released
+          bash tools/update_download.sh "$V" released
+  discord:
+    needs: release
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/discord.yml
+    secrets: inherit

@@ -75,6 +75,15 @@ English, Russian and Kazakh.
 - `CHANGELOG.md` lists what changed in every version
 - `discord/` holds the short messages that are posted in Discord
 
+## Publishing a new version
+
+1. Change the mod in `mod/`. New or changed maps go into `maps/`, each `.tmx` with its `_map.png`. A new map gets into the download by itself, only the list of maps above is written by hand.
+2. Write the new version at the top of `CHANGELOG.md`, for example `## 0.15.0 (5 January 2027)`, with what changed below it.
+3. For a post in Discord, add `discord/0.15.0.md`. Without that file nothing is posted.
+4. Bring it all to `main` together.
+
+GitHub does the rest in about a minute: the release with the `.rwmod` and the maps, the files behind the two buttons at the top, then the post in Discord. Without a new version number in `CHANGELOG.md` nothing is published, also no new maps.
+
 ## Pictures
 
 The moving pictures and the big pictures are staged scenes: real units, animations, effects, sounds and maps of the mod, put together outside the game.

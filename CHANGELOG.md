@@ -11,6 +11,7 @@ work, written afterwards. Names are the ones used today, with the older name in 
 ### Fixed
 - The Lift Beam of the Abductor did nothing. It now takes the own exosuit, vehicle or soldier that is the nearest to the click, and says so when there is none.
 - **Judge**: he turned only his guns to the target, not his body, and so he often fired with his back to it. Now the whole upper body turns with them, like on all other exosuits.
+- **Legs of everybody who walks**: they no longer point away from the body. Who goes away from his target while he shoots now walks backwards, with his legs and body towards the target. The soldiers of the Resistance also turn their legs when they stand and shoot behind them. Before, all exosuits, soldiers, commanders and the Despot could be twisted by 180 degrees at the waist.
 
 ## 0.14.3 (1 January 2027)
 

@@ -8,10 +8,11 @@
 #    point.template    strategic points: Plasma Generators and their upgrade
 #    mech.template     Enforcer, Gendarme, Executor, Peacekeeper: two take points, the others attack
 #    orbiter.template  the Orbiter: a new Beacon when the old one is lost, lands when it is badly damaged
-#  The game's own AI still moves the units too. It can't spend Energy on sites and mechs: disableUse in
+#  The game's own AI doesn't move these mechs (useAsAttacker in mech.template) and can't spend Energy on sites and mechs: disableUse in
 #  aliens/shared/orbital_site.template and ai_isDisabled at the orders.
 #
 #  Tags: avr_aiSaving = The Beacon saves for a building, avr_aiNeedsGen = a point waits for its generator, avr_aiCap = mech that takes points,
+#  avr_openPoint = neutral strategic point,
 #  avr_baseSite = construction site next to The Beacon. Global team tag: avr_aiAttack = the mechs attack now
 # =====================================================================
 [core]
@@ -24,7 +25,7 @@
 # with this much Energy it builds the next thing even without more generators
 @global aiRich: 6000
 # where it puts buildings: distance from The Beacon, it goes outwards in aiRingSteps steps of aiRingStep and begins again
-@global aiRing: 240
+@global aiRing: 280
 @global aiRingStep: 10
 @global aiRingSteps: 40
 @memory aiNext: float

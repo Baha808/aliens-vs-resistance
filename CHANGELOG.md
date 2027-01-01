@@ -5,6 +5,9 @@ work, written afterwards. Names are the ones used today, with the older name in 
 
 ## Unreleased
 
+### Added
+- **Builder drones of the aliens** can be heard while they build: the welding beam hums and crackles whenever it is on. The sparks fly only with the beam now.
+
 ### Fixed
 - The Lift Beam of the Abductor did nothing. It now takes the own exosuit, vehicle or soldier that is the nearest to the click, and says so when there is none.
 

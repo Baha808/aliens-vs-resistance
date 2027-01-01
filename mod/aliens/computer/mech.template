@@ -1,0 +1,103 @@
+# =====================================================================
+#  COMPUTER PLAYER, part 4: THE MECHS (see base.template)
+#
+#  Two of them (tag avr_aiCap) go from one strategic point to the next and stand there until it is taken. When no neutral one can be
+#  reached they go for those of the enemies. The others wait until The Beacon starts an attack (global team tag avr_aiAttack).
+#  Mechs that have an order already are left alone, so the game's own AI can use them as well.
+# =====================================================================
+[core]
+# EASY TO TUNE: how many take points
+@global aiCappers: 2
+# a bit less than capRange in strategic_point/point.template
+@global aiStay: 110
+@memory aiNext: float
+# not before this time it takes points again
+@memory aiRest: float
+@memory aiPoint: unit
+@memory aiFoePoint: unit
+
+[hiddenAction_aiThink]
+autoTrigger: if self.isControlledByAI() and (self.timeAlive() >= memory.aiNext or self.timeAlive() < (memory.aiNext - 5)) and not self.isOnNeutralTeam() and not self.hasParent() and not self.tags(includes='avr_jumping') and not self.tags(includes='avr_stunned')
+autoTriggerCheckRate: every8Frames
+buildSpeed: 0s
+setUnitMemory: aiNext = self.timeAlive() + 3, aiPoint = self.nearestUnit(withinRange=${aiStay}, withTag='avr_point', relation='any'), aiFoePoint = self.nearestUnit(withinRange=${aiStay}, withTag='avr_point', relation='enemy')
+alsoTriggerAction: aiBecomeCapper, aiTakePoint, aiGoFight
+
+[hiddenAction_aiBecomeCapper]
+buildSpeed: 0s
+requireConditional: if not self.tags(includes='avr_aiCap') and self.timeAlive() >= memory.aiRest and self.numberOfUnitsInTeam(withTag='avr_aiCap') < ${aiCappers}
+temporarilyAddTags: avr_aiCap
+
+#---------------------- taking points: it stays while the point next to it is neutral or belongs to an enemy
+[hiddenAction_aiTakePoint]
+buildSpeed: 0s
+requireConditional: if self.tags(includes='avr_aiCap') and not self.hasActiveWaypoint(type='move') and memory.aiFoePoint == nullUnit and (memory.aiPoint == nullUnit or memory.aiPoint.teamId >= 0)
+clearAllWaypoints: true
+addWaypoint_type: move
+addWaypoint_target_nearestUnit_tagged: avr_point
+addWaypoint_target_nearestUnit_team: neutral
+addWaypoint_target_mapMustBeReachable: true
+addWaypoint_triggerActionIfFailed: aiTakeFromEnemy
+
+[hiddenAction_aiTakeFromEnemy]
+buildSpeed: 0s
+addWaypoint_type: attackMove
+addWaypoint_target_nearestUnit_tagged: avr_point
+addWaypoint_target_nearestUnit_team: enemy
+addWaypoint_target_mapMustBeReachable: true
+addWaypoint_triggerActionIfFailed: aiNoPoint
+
+# nothing left to take: for a minute it fights with the others
+[hiddenAction_aiNoPoint]
+buildSpeed: 0s
+temporarilyRemoveTags: avr_aiCap
+setUnitMemory: aiRest = self.timeAlive() + 60
+
+#---------------------- attack: the nearest generator, building, base, and in the end whoever is left
+[hiddenAction_aiGoFight]
+buildSpeed: 0s
+requireConditional: if self.globalTeamTags(includes='avr_aiAttack') and not self.tags(includes='avr_aiCap') and not self.hasActiveWaypoint()
+addWaypoint_type: attackMove
+addWaypoint_target_nearestUnit_tagged: avr_generator
+addWaypoint_target_nearestUnit_team: enemy
+addWaypoint_target_mapMustBeReachable: true
+addWaypoint_triggerActionIfFailed: aiFight2
+
+[hiddenAction_aiFight2]
+buildSpeed: 0s
+addWaypoint_type: attackMove
+addWaypoint_target_nearestUnit_tagged: avr_building
+addWaypoint_target_nearestUnit_team: enemy
+addWaypoint_target_mapMustBeReachable: true
+addWaypoint_triggerActionIfFailed: aiFight3
+
+[hiddenAction_aiFight3]
+buildSpeed: 0s
+addWaypoint_type: attackMove
+addWaypoint_target_nearestUnit_tagged: avr_beaconAny
+addWaypoint_target_nearestUnit_team: enemy
+addWaypoint_target_mapMustBeReachable: true
+addWaypoint_triggerActionIfFailed: aiFight4
+
+[hiddenAction_aiFight4]
+buildSpeed: 0s
+addWaypoint_type: attackMove
+addWaypoint_target_nearestUnit_tagged: avr_orbitalPad
+addWaypoint_target_nearestUnit_team: enemy
+addWaypoint_target_mapMustBeReachable: true
+addWaypoint_triggerActionIfFailed: aiFight5
+
+[hiddenAction_aiFight5]
+buildSpeed: 0s
+addWaypoint_type: attackMove
+addWaypoint_target_nearestUnit_tagged: avr_human
+addWaypoint_target_nearestUnit_team: enemy
+addWaypoint_target_mapMustBeReachable: true
+addWaypoint_triggerActionIfFailed: aiFight6
+
+[hiddenAction_aiFight6]
+buildSpeed: 0s
+addWaypoint_type: attackMove
+addWaypoint_target_nearestUnit_tagged: avr_mech
+addWaypoint_target_nearestUnit_team: enemy
+addWaypoint_target_mapMustBeReachable: true

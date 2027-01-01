@@ -1,0 +1,10 @@
+# =====================================================================
+#  COMPUTER PLAYER, part 3b: upgrades a Plasma Generator when it has Energy to spare (see base.template)
+#  The same price as [action_upgrade] in aliens/generator/generator.ini
+# =====================================================================
+[hiddenAction_aiUpgrade]
+autoTrigger: if self.isControlledByAI() and not self.isOnNeutralTeam() and self.completed() and self.hp >= 1 and memory.upStart <= 0 and memory.used < 0.7 and not self.tags(includes='avr_bigGenerator') and self.resource.avr_energy >= 3500 and self.numberOfUnitsInTeam(withTag='avr_mech') >= 3 and self.noUnitInTeam(withTag='avr_aiNeedsGen')
+autoTriggerCheckRate: every8Frames
+buildSpeed: 0s
+addResources: avr_energy=-2000
+setUnitMemory: upStart = self.timeAlive() + 0.01

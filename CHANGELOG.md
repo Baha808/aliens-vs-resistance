@@ -3,7 +3,7 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
-## Unreleased
+## 0.15.0 (2 January 2027)
 
 ### Added
 - **Builder drones of the aliens** can be heard while they build: the welding beam hums and crackles whenever it is on. The sparks fly only with the beam now.

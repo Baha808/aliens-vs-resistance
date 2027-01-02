@@ -80,7 +80,7 @@ English, Russian and Kazakh.
 | | `dev` | `main` |
 |---|---|---|
 | For | testing, all changes go here | releases |
-| Name in the mods menu | Aliens vs Resistance DEV | Aliens vs Resistance v0.15.0 |
+| Name in the mods menu | Aliens vs Resistance DEV | Aliens vs Resistance v0.15.1 |
 | A change | is there after a pull, nothing gets published | with a new version: release, download buttons and Discord |
 
 ### Testing with GitHub Desktop

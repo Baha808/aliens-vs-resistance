@@ -3,6 +3,15 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.15.1 (2 January 2027)
+
+### Changed
+- **Units can attack while they move again.** The rule of 0.15.0 that everybody except the Judge has to stand still to fire is gone, everything that came with it too. Lock On of the Naiman fires while it drives again. As before 0.15.0, the soldiers of the Resistance stand still to fire, except the Otshashar.
+- **Sarbaz** can shoot at aircraft with his AK-47.
+
+### Fixed
+- **Enforcer**: a fix for the Lasgun, which didn't shoot. It could take enemies who walk for flying ones.
+
 ## 0.15.0 (2 January 2027)
 
 ### Added

@@ -3,6 +3,20 @@
 The newest version is on top. The mod had no version numbers before 0.6.0, so 0.1.0 to 0.5.0 below are one entry per day of
 work, written afterwards. Names are the ones used today, with the older name in brackets where a unit was renamed later.
 
+## 0.15.0 (2 January 2027)
+
+### Added
+- **Builder drones of the aliens** can be heard while they build: the welding beam hums and crackles whenever it is on. The sparks fly only with the beam now.
+
+### Changed
+- **Only the Judge can attack while it moves.** Everybody else on both sides has to stand still to fire: the other exosuits, the Despot, the Watcher, the Oppressor, the Suppressor, the Lasgun Drone, the Otshashar and all vehicles of the Resistance. With an attack order, attack move or guard order they stop by themselves as soon as somebody is in range. With a normal move order they go without firing. Grenades, nail charges and the Overcharge make their thrower stop for a moment too. The Anka and the Bayraktar are as before, they attack while they fly over.
+- **Lock On** of the Naiman fires only while it stands. The 10 seconds run on while it drives.
+
+### Fixed
+- The Lift Beam of the Abductor did nothing. It now takes the own exosuit, vehicle or soldier that is the nearest to the click, and says so when there is none.
+- **Judge**: he turned only his guns to the target, not his body, and so he often fired with his back to it. Now the whole upper body turns with them, like on all other exosuits.
+- **Legs of everybody who walks**: they no longer point away from the body. Who goes away from his target while he shoots now walks backwards, with his legs and body towards the target. The soldiers of the Resistance also turn their legs when they stand and shoot behind them. Before, all exosuits, soldiers, commanders and the Despot could be twisted by 180 degrees at the waist.
+
 ## 0.14.3 (1 January 2027)
 
 ### Changed
